@@ -26,13 +26,12 @@ describe('Games', () => {
     expect(articles.length).toBe(games.length);
   });
 
-  it('swaps the hero image when a thumbnail is clicked', () => {
+  it('gives each game its own gallery', () => {
     const game = games.find((g) => g.images.length > 1)!;
     const article: HTMLElement = fixture.nativeElement.querySelector(`#${game.id}`);
     article.querySelectorAll<HTMLButtonElement>('.thumbs button')[1].click();
     fixture.detectChanges();
     expect(article.querySelector('.hero')!.getAttribute('src')).toBe(game.images[1].src);
-    expect(component.heroIndex(game.id)).toBe(1);
   });
 });
 

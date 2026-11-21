@@ -28,6 +28,16 @@
 
         </header>
 
+        @if (project.gallery?.images?.length) {
+
+            <section class="detail-section gallery">
+
+                <app-image-gallery [images]="project.gallery!.images" [phone]="project.gallery!.phone ?? false" />
+
+            </section>
+
+        }
+
         @if (project.architecture?.length) {
 
             <section class="detail-section">

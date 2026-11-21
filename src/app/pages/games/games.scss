@@ -60,52 +60,6 @@ p {
   border-radius: 20px;
 }
 
-.hero {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 12px;
-  background: #0d131c;
-}
-
-.thumbs {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
-
-  button {
-    padding: 0;
-    border: 2px solid transparent;
-    border-radius: 8px;
-    overflow: hidden;
-    background: none;
-    cursor: pointer;
-    opacity: 0.6;
-    transition:
-      opacity 0.15s,
-      border-color 0.15s;
-
-    &:hover,
-    &.active {
-      opacity: 1;
-    }
-
-    &.active {
-      border-color: #49c6ff;
-    }
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-  }
-}
-
 .status {
   color: #49c6ff;
   font-size: 0.85rem;

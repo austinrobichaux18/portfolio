@@ -22,4 +22,13 @@ describe('projects data', () => {
     }
   });
 
+  it('gives every gallery image a site-relative webp path and alt text', () => {
+    for (const project of projects) {
+      for (const image of project.gallery?.images ?? []) {
+        expect(image.src).toMatch(/^\/images\/.+\.webp$/);
+        expect(image.alt.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
+
 });

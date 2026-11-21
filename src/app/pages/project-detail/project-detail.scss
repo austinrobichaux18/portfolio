@@ -77,6 +77,13 @@
 
 }
 
+// Screenshots sit under the header, narrower than the page so a 16:9 hero stays a sensible height.
+.gallery {
+
+    max-width:880px;
+
+}
+
 .section-label {
 
     margin-bottom:16px;

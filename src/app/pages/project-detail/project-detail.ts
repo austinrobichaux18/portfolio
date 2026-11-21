@@ -2,10 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Project } from '../../core/models/Project';
 import { projects } from '../../core/data/projects';
+import { ImageGallery } from '../../shared/image-gallery/image-gallery';
 
 @Component({
   selector: 'app-project-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, ImageGallery],
   templateUrl: './project-detail.html',
   styleUrl: './project-detail.scss'
 })

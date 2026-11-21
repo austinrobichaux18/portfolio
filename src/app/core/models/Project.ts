@@ -1,3 +1,5 @@
+import { GalleryImage } from './GalleryImage';
+
 export interface Project {
 
     id: string;
@@ -19,6 +21,9 @@ export interface Project {
     result?: string;
 
     featured?: boolean;
+
+    /** Screenshots shown at the top of the case study; `phone` for tall portrait captures. */
+    gallery?: { images: GalleryImage[]; phone?: boolean };
 
     overview?: string[];
 

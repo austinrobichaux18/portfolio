@@ -1,0 +1,23 @@
+<img
+  class="hero"
+  [src]="images()[selected()].src"
+  [alt]="images()[selected()].alt"
+  [attr.width]="phone() ? 720 : 1280"
+  [attr.height]="phone() ? 1600 : 720"
+  loading="lazy"
+/>
+@if (images().length > 1) {
+  <div class="thumbs">
+    @for (image of images(); track image.src; let i = $index) {
+      <button
+        type="button"
+        [class.active]="i === selected()"
+        [attr.aria-label]="'Show: ' + image.alt"
+        [attr.aria-pressed]="i === selected()"
+        (click)="selected.set(i)"
+      >
+        <img [src]="image.src" alt="" loading="lazy" />
+      </button>
+    }
+  </div>
+}

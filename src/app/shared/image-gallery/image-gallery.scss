@@ -1,0 +1,71 @@
+:host {
+  display: block;
+}
+
+.hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #0d131c;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+
+  button {
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    overflow: hidden;
+    background: none;
+    cursor: pointer;
+    opacity: 0.6;
+    transition:
+      opacity 0.15s,
+      border-color 0.15s;
+
+    &:hover,
+    &.active {
+      opacity: 1;
+    }
+
+    &.active {
+      border-color: #49c6ff;
+    }
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+}
+
+// Phone screenshots: a tall hero capped in height and centred, square-ish thumbs cropped from the top.
+:host(.phone) {
+  .hero {
+    aspect-ratio: 9 / 20;
+    width: auto;
+    max-width: 100%;
+    max-height: 640px;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  .thumbs {
+    grid-template-columns: repeat(6, minmax(0, 64px));
+    justify-content: center;
+
+    img {
+      aspect-ratio: 9 / 16;
+      object-position: top;
+    }
+  }
+}

@@ -1,4 +1,8 @@
 import { Project } from '../models/Project';
+import { games } from './games';
+
+/** A game's /games screenshots, reused as its case-study gallery. */
+const gameGallery = (id: string) => ({ images: games.find((g) => g.id === id)!.images });
 
 export const projects: Project[] = [
 
@@ -112,6 +116,8 @@ export const projects: Project[] = [
 
         link: '/projects/hexing',
 
+        gallery: gameGallery('hexing'),
+
         featured: true,
 
         overview: [
@@ -217,6 +223,8 @@ export const projects: Project[] = [
 
         link: '/projects/taskbar',
 
+        gallery: gameGallery('taskbar'),
+
         overview: [
             'Taskbar is an idle RPG designed to run all day beside real work. Suzu and her party live in a small Japanese village that sits on the desktop just above the taskbar; they gather, craft (smithing, cooking and more), fight yokai and level thirteen skills whether or not you are watching.',
             'I own it end-to-end as the sole developer: design, gameplay systems, the desktop window behaviour, the save and online layers, localisation and tooling.'
@@ -299,6 +307,8 @@ export const projects: Project[] = [
             'Server-authoritative multiplayer with bots and internet play, backed by ~470 unit tests and scripted host-and-client in-game test runs.',
 
         link: '/projects/qwonks',
+
+        gallery: gameGallery('qwonks'),
 
         overview: [
             'Qwonks is a round-based asymmetric stealth shooter. One team plays nearly invisible geese armed only with their beaks, trying to plant a bomb; the other plays ducks with guns who can only find them by listening. Its pillars: sound is information, stealth is a skill, comedy supports the tactics, and multiplayer stays fair.',

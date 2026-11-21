@@ -14,29 +14,7 @@
   @for (game of games; track game.id) {
     <article class="game" [id]="game.id">
       <div class="media">
-        <img
-          class="hero"
-          [src]="game.images[heroIndex(game.id)].src"
-          [alt]="game.images[heroIndex(game.id)].alt"
-          width="1280"
-          height="720"
-          loading="lazy"
-        />
-        @if (game.images.length > 1) {
-          <div class="thumbs">
-            @for (image of game.images; track image.src; let i = $index) {
-              <button
-                type="button"
-                [class.active]="i === heroIndex(game.id)"
-                [attr.aria-label]="'Show: ' + image.alt"
-                [attr.aria-pressed]="i === heroIndex(game.id)"
-                (click)="select(game.id, i)"
-              >
-                <img [src]="image.src" alt="" loading="lazy" />
-              </button>
-            }
-          </div>
-        }
+        <app-image-gallery [images]="game.images" />
       </div>
 
       <div class="info">

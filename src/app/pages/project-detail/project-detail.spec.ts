@@ -40,4 +40,12 @@ describe('ProjectDetail', () => {
     expect(navigate).toHaveBeenCalledWith(['/projects']);
   });
 
+  it('shows a gallery only for projects that have one', () => {
+    const withGallery = projects.find((p) => p.gallery?.images.length)!;
+    expect(setup(withGallery.id).fixture.nativeElement.querySelector('app-image-gallery')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const without = projects.find((p) => !p.gallery)!;
+    expect(setup(without.id).fixture.nativeElement.querySelector('app-image-gallery')).toBeNull();
+  });
+
 });

@@ -15,8 +15,9 @@ Goal: turn `/games` into a professional indie-studio page covering Hexing, Qwonk
 Built 2026-11-21 (model, `studio.ts`, page with hero + thumbnail gallery, `taskbar`/`qwonks` case studies, sitemap, llms.txt, Qwonks shot `qwonks-round.webp`). Committed locally, not pushed.
 
 1. `npm test` passes (54 files, 520 tests) in Bash and PowerShell as of 2026-11-21; the earlier "Vitest failed to find the runner" error didn't come back, no fix needed. `/games` checked at 1440 and 390 px: no horizontal scroll, layout holds. Taskbar's 640x360 hero is sharp at 1x, soft only on 2x screens; a 1280-wide capture would fix that.
-2. Also added a `manga-reader` case study (projects.ts, sitemap). Its repo is private, so no GitHub link; add `links.github` if it goes public.
-3. Push when the user says, then delete this doc.
+2. Added a `manga-reader` case study (projects.ts, sitemap). Its repo is private, so no GitHub link; add `links.github` if it goes public.
+3. Case studies now take an optional `gallery` (`shared/image-gallery`, also used by /games; `phone: true` frames portrait shots). Hexing/Taskbar/Qwonks reuse their /games images. Manga Reader screenshots: the user chose a fake demo library (no real manga/covers, they're copyrighted scanlations). A worker agent was capturing them from the `MangaPhone` emulator into `public/images/projects/manga-reader/*.webp` (never touch the real phone `e7a31dbd`; restore the emulator's library after). Next: check those files exist and show no real manga, then add `gallery: { phone: true, images: [...] }` to the `manga-reader` entry and look at `/projects/manga-reader` at desktop and phone width.
+4. Push when the user says, then delete this doc.
 
 ## Facts gathered
 
