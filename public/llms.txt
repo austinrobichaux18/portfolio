@@ -4,6 +4,7 @@
 
 - [Projects](https://austinrobichaux.com/projects): case studies of work and side projects
 - [Experience](https://austinrobichaux.com/experience)
+- [Games](https://austinrobichaux.com/games): indie games under the 21 Goblins label (Hexing, Taskbar, Qwonks); case studies at /projects/hexing, /projects/taskbar, /projects/qwonks
 - [Other Modules](https://austinrobichaux.com/other-modules): standalone tools (investment calculator, kana trainer, career data, and more)
 
 ## Investment Calculator

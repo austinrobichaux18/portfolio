@@ -1,82 +1,73 @@
 <section class="page-container games-page">
+  <header class="studio">
+    <p class="eyebrow">Indie studio</p>
+    <h1>{{ studio.name }}</h1>
+    <p class="blurb">{{ studio.blurb }}</p>
+    <nav class="socials" [attr.aria-label]="studio.name + ' links'">
+      <a [href]="studio.site" target="_blank" rel="noopener" class="site">Studio site</a>
+      @for (social of studio.socials; track social.url) {
+        <a [href]="social.url" target="_blank" rel="noopener">{{ social.label }}</a>
+      }
+    </nav>
+  </header>
 
-    <header class="page-header">
-
-        <h1>
-            Indie Development
-        </h1>
-
-        <p>
-            Outside of enterprise software development, I build and publish my own software and
-            games.
-        </p>
-
-    </header>
-
-    <div class="indie-tags">
-
-        @for (tag of indieTags; track tag) {
-
-            <span>{{ tag }}</span>
-
+  @for (game of games; track game.id) {
+    <article class="game" [id]="game.id">
+      <div class="media">
+        <img
+          class="hero"
+          [src]="game.images[heroIndex(game.id)].src"
+          [alt]="game.images[heroIndex(game.id)].alt"
+          width="1280"
+          height="720"
+          loading="lazy"
+        />
+        @if (game.images.length > 1) {
+          <div class="thumbs">
+            @for (image of game.images; track image.src; let i = $index) {
+              <button
+                type="button"
+                [class.active]="i === heroIndex(game.id)"
+                [attr.aria-label]="'Show: ' + image.alt"
+                [attr.aria-pressed]="i === heroIndex(game.id)"
+                (click)="select(game.id, i)"
+              >
+                <img [src]="image.src" alt="" loading="lazy" />
+              </button>
+            }
+          </div>
         }
+      </div>
 
-    </div>
+      <div class="info">
+        <span class="status">{{ game.status }}</span>
+        <h2>{{ game.title }}</h2>
+        <p class="tagline">{{ game.tagline }}</p>
+        <p>{{ game.description }}</p>
 
-    @for(game of games; track game.id) {
+        <ul class="highlights">
+          @for (highlight of game.highlights; track highlight) {
+            <li>{{ highlight }}</li>
+          }
+        </ul>
 
-        <article class="game-card">
+        <div class="meta">
+          <span>{{ game.genre }}</span>
+          <span>{{ game.engine }}</span>
+          <span>{{ game.platform }}</span>
+        </div>
 
-            <span class="status">
-
-                {{ game.status }}
-
-            </span>
-
-            <h2>
-
-                {{ game.title }}
-
-            </h2>
-
-            <p>
-
-                {{ game.description }}
-
-            </p>
-
-            <div class="meta">
-
-                <span>
-                    {{ game.engine }}
-                </span>
-
-                <span>
-                    {{ game.platform }}
-                </span>
-
-            </div>
-
-            <div class="game-links">
-
-                @if (game.link) {
-
-                    <a [routerLink]="game.link" class="case-study"> View Case Study </a>
-
-                }
-
-                @if (game.steam) {
-
-                    <a [href]="game.steam" target="_blank" rel="noopener" class="steam-link">
-                        View on Steam
-                    </a>
-
-                }
-
-            </div>
-
-        </article>
-
-    }
-
+        <div class="game-links">
+          @for (link of game.links; track link.url) {
+            <a [href]="link.url" target="_blank" rel="noopener" class="button primary">
+              {{ link.label }}
+            </a>
+          }
+          @if (game.caseStudy) {
+            <a [routerLink]="game.caseStudy" class="button">Technical case study</a>
+          }
+        </div>
+      </div>
+    </article>
+  }
 </section>

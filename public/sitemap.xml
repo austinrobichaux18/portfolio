@@ -21,6 +21,14 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://austinrobichaux.com/projects/taskbar</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://austinrobichaux.com/projects/qwonks</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://austinrobichaux.com/projects/wordle-solver</loc>
     <priority>0.7</priority>
   </url>

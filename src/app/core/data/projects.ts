@@ -194,6 +194,167 @@ export const projects: Project[] = [
     },
 
     {
+        id: 'taskbar',
+
+        title: 'Taskbar (working title)',
+
+        description:
+            'A cozy idle RPG that lives on your desktop, built solo in Godot 4 with C#. A Japanese village docks above the Windows taskbar while you work; its party gathers, crafts and fights on its own and keeps earning while the game is closed.',
+
+        tags: [
+            'Godot',
+            'C#',
+            '.NET',
+            'Idle RPG',
+            'Desktop'
+        ],
+
+        status:
+            'In development',
+
+        result:
+            'A desktop-resident game that stays out of the way: click-through window, ~1-3% of a CPU core at idle, and ~1,200 unit tests over an engine-free rules layer.',
+
+        link: '/projects/taskbar',
+
+        overview: [
+            'Taskbar is an idle RPG designed to run all day beside real work. Suzu and her party live in a small Japanese village that sits on the desktop just above the taskbar; they gather, craft (smithing, cooking and more), fight yokai and level thirteen skills whether or not you are watching.',
+            'I own it end-to-end as the sole developer: design, gameplay systems, the desktop window behaviour, the save and online layers, localisation and tooling.'
+        ],
+
+        myRole:
+            'Sole developer responsible for game design, software architecture, gameplay programming, desktop integration, save and online systems, localisation, and test automation.',
+
+        technicalChallenges: [
+            {
+                title: 'A Polite Desktop Guest',
+                description:
+                    'The game runs in a floating, resizable, borderless window that docks above the taskbar, with a click-through "ghost mode" so mouse input falls through to whatever you are working on underneath.'
+            },
+            {
+                title: 'Idle CPU Budget',
+                description:
+                    'A game that stays open all day has to be nearly free. Each frame the village reports whether anyone is walking, working or being interacted with, and frame pacing lowers the frame cap and switches to low-processor mode when nothing is, keeping idle use at around 1-3% of one core.'
+            },
+            {
+                title: 'Progress While Closed',
+                description:
+                    'Gathering, crafting and combat are simulated by pure rules code that takes time as an input, so the same logic that runs live also catches the village up on everything that happened while the game was closed.'
+            },
+            {
+                title: 'Offline-First, Online Optional',
+                description:
+                    'Local play never needs the network. An opt-in online profile is kept fully separate and talks to its own C# server for hiscores, a shared world boss and hunting parties, so online progress cannot be edited on the client.'
+            },
+            {
+                title: 'Localisation From Day One',
+                description:
+                    'Every player-facing line lives in CSV string files read through one text layer, never as literals in code, with English, Japanese and Chinese supported from the start.'
+            }
+        ],
+
+        architecture: [
+            'Godot 4.7 (.NET 8 / C#)',
+            'Engine-Free C# Rules Layer (time and randomness injected)',
+            'Versioned JSON Saves + Migrations',
+            'CSV String Tables (EN / JA / ZH)',
+            'Standalone C# Game Server (online profile)'
+        ],
+
+        deepDive: [
+            {
+                title: 'Testing',
+                description:
+                    'All game logic that is not drawing sits in a Rules layer with no engine types, covered by ~1,200 xUnit tests. Visual changes are checked with scripted off-screen runs that capture the transparent window the way it appears on a real desktop.'
+            },
+            {
+                title: 'AI-Assisted Workflow',
+                description:
+                    'Built with Claude Code agents running in parallel waves from a docs-first repo: a design doc of decisions, a short queue of open work, and capped lists of unchecked items so verification never falls behind features. Design and feel calls stay with me.'
+            }
+        ]
+
+    },
+
+    {
+        id: 'qwonks',
+
+        title: 'Qwonks',
+
+        description:
+            'A round-based multiplayer stealth FPS built solo in Godot 4 with C#. Translucent Honk geese sneak in to plant a bomb; armed Quack ducks have to track them down by sound.',
+
+        tags: [
+            'Godot',
+            'C#',
+            '.NET',
+            'Multiplayer',
+            'Networking'
+        ],
+
+        status:
+            'In development',
+
+        result:
+            'Server-authoritative multiplayer with bots and internet play, backed by ~470 unit tests and scripted host-and-client in-game test runs.',
+
+        link: '/projects/qwonks',
+
+        overview: [
+            'Qwonks is a round-based asymmetric stealth shooter. One team plays nearly invisible geese armed only with their beaks, trying to plant a bomb; the other plays ducks with guns who can only find them by listening. Its pillars: sound is information, stealth is a skill, comedy supports the tactics, and multiplayer stays fair.',
+            'As the sole developer I own design, networking, gameplay, bots, maps, tooling and release builds.'
+        ],
+
+        myRole:
+            'Sole developer responsible for game design, multiplayer architecture, gameplay programming, bot AI, level design, test automation, and release builds.',
+
+        technicalChallenges: [
+            {
+                title: 'Server-Authoritative Multiplayer',
+                description:
+                    'An ENet listen server owns player ids, teams, round state, the bomb, damage and score. Clients only send action requests, each player action has one server-side entry point, and disconnects re-check win conditions so a round can never be left in an invalid state.'
+            },
+            {
+                title: 'Internet Play Without a Backend',
+                description:
+                    'Hosting maps the UDP port through UPnP on a worker thread, with fallbacks for routers that report themselves unusually, so friends can join a host directly. Steam lobbies are planned to replace direct connections.'
+            },
+            {
+                title: 'Sound as Gameplay',
+                description:
+                    'Audio is a gameplay system: footsteps, breathing and actions are timed on every peer from replicated state or server events, never streamed and never revealing positions beyond what a cue needs. Cues are designed so a listener can tell direction, distance, who and what by ear, while geese fade from invisible to visible with how fast they move.'
+            },
+            {
+                title: 'Bots and Practice',
+                description:
+                    'Server-run bots fill either team over the same entry points players use, and a practice mode is an ordinary local host bound to the loopback address, so every system that expects a server works unchanged.'
+            }
+        ],
+
+        architecture: [
+            'Godot 4.7 (.NET 8 / C#)',
+            'ENet Listen Server (server-authoritative)',
+            'Engine-Free C# Rules Layer',
+            'UPnP Port Mapping',
+            'GitHub Actions Release Builds'
+        ],
+
+        deepDive: [
+            {
+                title: 'Testing',
+                description:
+                    'Round, bomb, connection and team rules are pure C# covered by ~470 unit tests. A debug-only automation hook drives the real game from command scripts, including paired host and client runs that check replication, and a runner picks only the scripts a change affects.'
+            },
+            {
+                title: 'CI/CD',
+                description:
+                    'Release builds are produced by CI whenever the changelog names a new version, so every build traces back to a player-facing changelog entry.'
+            }
+        ]
+
+    },
+
+    {
         id: 'wordle-solver',
 
         title: 'Wordle Solver',

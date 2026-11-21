@@ -12,10 +12,11 @@ Goal: turn `/games` into a professional indie-studio page covering Hexing, Qwonk
 
 ## Next steps
 
-1. Qwonks screenshot: in `source/repos/Qwonks`, `pwsh -NoProfile -File .claude/skills/run-game/run-game.ps1 -OutDir <scratchpad>/qw -Commands "practice; wait 3; screenshot round"` (off-screen, muted; check the skill for the exact practice command), save as `public/images/games/qwonks-round.webp`.
-2. Model, data, page markup/SCSS (hero image + 2-3 thumbnail gallery per game, highlight bullets, link buttons; studio header with socials). Update `games.spec.ts` to check every game has a title, at least one image and valid links.
-3. Case studies in `projects.ts`; update CLAUDE.md's Architecture note on `core/data/` if a new data file is added; `public/sitemap.xml` and `public/llms.txt` get the new project routes.
-4. `npm test && npm run build`, crop-screenshot `/games` once, commit locally (user asked for local changes; don't push until they say).
+Built 2026-11-21 (model, `studio.ts`, page with hero + thumbnail gallery, `taskbar`/`qwonks` case studies, sitemap, llms.txt, Qwonks shot `qwonks-round.webp`). Committed locally, not pushed.
+
+1. Fix `npm test`: every spec fails with "Vitest failed to find the runner", on clean master too (environment/dependency, not this change). CI runs `npm test` before deploy, so this blocks the deploy. Then run the suite; `games.spec.ts` has new data checks (images, https links, case-study ids).
+2. Look at `/games` once (`npm start`), desktop and phone width; Taskbar's shots are 640x360, so its hero is upscaled. A sharper capture may be wanted.
+3. Push when the user says, then delete this doc.
 
 ## Facts gathered
 
