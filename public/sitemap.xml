@@ -29,6 +29,10 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://austinrobichaux.com/projects/manga-reader</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://austinrobichaux.com/projects/wordle-solver</loc>
     <priority>0.7</priority>
   </url>

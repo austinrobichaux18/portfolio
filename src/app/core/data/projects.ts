@@ -355,6 +355,84 @@ export const projects: Project[] = [
     },
 
     {
+        id: 'manga-reader',
+
+        title: 'Manga Reader',
+
+        description:
+            'An Android manga and webtoon reader for local files, built in C# with .NET MAUI and a custom SkiaSharp reader that scrolls long vertical strips at a steady 60 fps on a budget phone.',
+
+        tags: [
+            'C#',
+            '.NET MAUI',
+            'Android',
+            'SkiaSharp',
+            'Mobile'
+        ],
+
+        status:
+            'In development',
+
+        result:
+            'A GPU-drawn reader that holds 60 fps on a OnePlus Nord N20, over an engine-free core library covered by 130+ unit tests.',
+
+        link: '/projects/manga-reader',
+
+        overview: [
+            'Manga Reader is an Android app for reading manga and webtoons stored on the phone: folders of images or CBZ/ZIP archives. It has a library with covers, search, genres and "N new" chapter markers, a vertical webtoon mode and a paged mode (right-to-left or left-to-right), and it remembers reading progress per chapter.',
+            'As the sole developer I own the design, the Android integration, the reader rendering and the tooling.'
+        ],
+
+        myRole:
+            'Sole developer responsible for app architecture, the rendering engine, Android storage integration, UI, and test coverage.',
+
+        technicalChallenges: [
+            {
+                title: 'Smooth Scrolling on a Budget Phone',
+                description:
+                    'Drawn on the CPU, a frame cost about 16 ms on a OnePlus Nord N20, so scrolling ran at an uneven 30 fps. Moving the strip view to a GPU canvas brought frames back to every 16.6 ms, but meant painting on the GL thread: all view state sits behind one lock held for the whole frame, and fling frames are paced through Android\'s Choreographer because the GL surface doesn\'t wait for vsync.'
+            },
+            {
+                title: 'Memory With Hundreds of Large Pages',
+                description:
+                    'MAUI\'s built-in image and list controls slow down and run out of memory on long chapters, so the reader decodes pages itself at view width, keeps only a margin of screens around the viewport, and draws zoomed pages from the same bitmaps instead of re-decoding them.'
+            },
+            {
+                title: 'Android Scoped Storage',
+                description:
+                    'The library folder is picked through the Storage Access Framework with a persisted read grant, so the app needs no storage permission on any Android version. Archives are read through a seekable file descriptor rather than copied, so large CBZ files are never buffered whole.'
+            },
+            {
+                title: 'Real-World Library Layouts',
+                description:
+                    'Libraries mix chapter folders, volume archives and nested volume folders. The scanner flattens them into series and chapters named by relative path, sorted naturally, without opening archives until a chapter is read; the last scan is cached so the library appears instantly at launch while a rescan runs in the background.'
+            }
+        ],
+
+        architecture: [
+            '.NET 10 MAUI (Android, API 26+)',
+            'SkiaSharp (GPU-drawn reader)',
+            'Engine-Free .NET Core Library',
+            'Storage Access Framework',
+            'SQLite Reading Progress'
+        ],
+
+        deepDive: [
+            {
+                title: 'Testing',
+                description:
+                    'Library scanning, archive reading, progress, zoom and layout math live in a plain .NET library with no MAUI or Android references, covered by 130+ xUnit tests that run on Windows without a device. Android-only APIs sit behind interfaces declared in that library.'
+            },
+            {
+                title: 'Series Metadata',
+                description:
+                    'A PC-side script fills each series folder with a small JSON file and cover from AniList\'s public GraphQL API, so the phone app needs no network code and the metadata travels with the files.'
+            }
+        ]
+
+    },
+
+    {
         id: 'wordle-solver',
 
         title: 'Wordle Solver',

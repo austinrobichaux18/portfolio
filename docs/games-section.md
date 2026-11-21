@@ -14,8 +14,8 @@ Goal: turn `/games` into a professional indie-studio page covering Hexing, Qwonk
 
 Built 2026-11-21 (model, `studio.ts`, page with hero + thumbnail gallery, `taskbar`/`qwonks` case studies, sitemap, llms.txt, Qwonks shot `qwonks-round.webp`). Committed locally, not pushed.
 
-1. Fix `npm test`: every spec fails with "Vitest failed to find the runner", on clean master too (environment/dependency, not this change). CI runs `npm test` before deploy, so this blocks the deploy. Then run the suite; `games.spec.ts` has new data checks (images, https links, case-study ids).
-2. Look at `/games` once (`npm start`), desktop and phone width; Taskbar's shots are 640x360, so its hero is upscaled. A sharper capture may be wanted.
+1. `npm test` passes (54 files, 520 tests) in Bash and PowerShell as of 2026-11-21; the earlier "Vitest failed to find the runner" error didn't come back, no fix needed. `/games` checked at 1440 and 390 px: no horizontal scroll, layout holds. Taskbar's 640x360 hero is sharp at 1x, soft only on 2x screens; a 1280-wide capture would fix that.
+2. Also added a `manga-reader` case study (projects.ts, sitemap). Its repo is private, so no GitHub link; add `links.github` if it goes public.
 3. Push when the user says, then delete this doc.
 
 ## Facts gathered
