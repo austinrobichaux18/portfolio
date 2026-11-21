@@ -14,9 +14,9 @@ Goal: turn `/games` into a professional indie-studio page covering Hexing, Qwonk
 
 Built 2026-11-21 (model, `studio.ts`, page with hero + thumbnail gallery, `taskbar`/`qwonks` case studies, sitemap, llms.txt, Qwonks shot `qwonks-round.webp`). Committed locally, not pushed.
 
-1. `npm test` passes (54 files, 520 tests) in Bash and PowerShell as of 2026-11-21; the earlier "Vitest failed to find the runner" error didn't come back, no fix needed. `/games` checked at 1440 and 390 px: no horizontal scroll, layout holds. Taskbar's 640x360 hero is sharp at 1x, soft only on 2x screens; a 1280-wide capture would fix that.
+1. `npm test` passes (55 files, 525 tests) from PowerShell. From Git Bash it intermittently fails every suite with "Vitest failed to find the runner" (seen again 2026-11-21, on a clean tree too, `ng cache clean` doesn't help); run it from PowerShell when that happens. `/games` checked at 1440 and 390 px: no horizontal scroll, layout holds. Taskbar's 640x360 hero is sharp at 1x, soft only on 2x screens; a 1280-wide capture would fix that.
 2. Added a `manga-reader` case study (projects.ts, sitemap). Its repo is private, so no GitHub link; add `links.github` if it goes public.
-3. Case studies now take an optional `gallery` (`shared/image-gallery`, also used by /games; `phone: true` frames portrait shots). Hexing/Taskbar/Qwonks reuse their /games images. Manga Reader has 6 phone screenshots of a made-up demo library (generator was a scratch script, now gone; the emulator app's internal progress still lists the demo series, harmless). Next: look at `/projects/manga-reader` and `/projects/hexing` at desktop and phone width (gallery not yet viewed in a browser).
+3. Case studies now take an optional `gallery` (`shared/image-gallery`, also used by /games; `phone: true` frames portrait shots). Hexing/Taskbar/Qwonks reuse their /games images. Manga Reader has 6 phone screenshots of a made-up demo library (generator was a scratch script, now gone; the emulator app's internal progress still lists the demo series, harmless). Both galleries checked at 1440 and 390 px (2026-11-21): no horizontal scroll; the phone hero is capped at 70svh so the shot plus thumbs fit a phone screen.
 4. Push when the user says, then delete this doc.
 
 ## Facts gathered
