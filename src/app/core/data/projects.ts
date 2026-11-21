@@ -388,6 +388,18 @@ export const projects: Project[] = [
 
         link: '/projects/manga-reader',
 
+        gallery: {
+            phone: true,
+            images: [
+                { src: '/images/projects/manga-reader/manga-library.webp', alt: 'Library in dark mode with a Continue reading row and series cards showing covers, read progress and new-chapter badges' },
+                { src: '/images/projects/manga-reader/manga-reader-strip.webp', alt: 'Webtoon strip reader in full screen, showing comic panels with speech bubbles' },
+                { src: '/images/projects/manga-reader/manga-series.webp', alt: 'Series page with cover, status, genre chips, description, Continue button and chapter list' },
+                { src: '/images/projects/manga-reader/manga-reader-bars.webp', alt: 'Reader controls: chapter title, Paged toggle, page slider and previous/next chapter buttons' },
+                { src: '/images/projects/manga-reader/manga-reader-paged.webp', alt: 'Paged reading mode with a full comic page and a reading-direction toggle' },
+                { src: '/images/projects/manga-reader/manga-search.webp', alt: 'Library search filtering series by genre' }
+            ]
+        },
+
         overview: [
             'Manga Reader is an Android app for reading manga and webtoons stored on the phone: folders of images or CBZ/ZIP archives. It has a library with covers, search, genres and "N new" chapter markers, a vertical webtoon mode and a paged mode (right-to-left or left-to-right), and it remembers reading progress per chapter.',
             'As the sole developer I own the design, the Android integration, the reader rendering and the tooling.'
