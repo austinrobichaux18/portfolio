@@ -2,6 +2,15 @@ import { Module } from '../models/Module';
 
 export const modules: Module[] = [
   {
+    id: 'japanese-how-to-start',
+    title: 'Japanese: How to Start',
+    description:
+      'A step-by-step beginner roadmap: what to read, watch and drill first, how many Anki cards a day, when to start grammar, and when to switch to immersion.',
+    route: 'japanese-how-to-start',
+    lastUpdated: '2026-11-29',
+    group: 'Japanese',
+  },
+  {
     id: 'kana',
     title: 'Japanese Kana',
     description:

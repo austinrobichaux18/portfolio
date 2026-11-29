@@ -1,0 +1,53 @@
+<section class="page-container how-to-start-page">
+  <a routerLink="/other-modules" class="back-link">← Back to Other Modules</a>
+
+  <header class="page-header">
+    <h1>Japanese: How to Start</h1>
+    <p>
+      The order I'd do it in if I were starting Japanese from zero, with how long to spend on each
+      step and the mistakes to avoid.
+    </p>
+  </header>
+
+  <ol class="step-list">
+    @for (step of steps; track step.title; let i = $index) {
+      <li class="step">
+        <div class="step-number" aria-hidden="true">{{ i + 1 }}</div>
+        <div class="step-body">
+          <h2>
+            <span class="visually-hidden">Step {{ i + 1 }}: </span>{{ step.title }}
+            @if (step.duration) {
+              <span class="duration">{{ step.duration }}</span>
+            }
+          </h2>
+          @for (paragraph of step.paragraphs; track $index) {
+            <p>{{ paragraph }}</p>
+          }
+          @if (step.bullets) {
+            <ul class="bullets">
+              @for (bullet of step.bullets; track $index) {
+                <li>{{ bullet }}</li>
+              }
+            </ul>
+          }
+          @if (step.callout) {
+            <p class="callout">{{ step.callout }}</p>
+          }
+          @if (step.links) {
+            <div class="links">
+              @for (link of step.links; track link.label) {
+                @if (link.route) {
+                  <a class="link internal" [routerLink]="link.route">{{ link.label }} →</a>
+                } @else {
+                  <a class="link" [href]="link.url" target="_blank" rel="noopener"
+                    >{{ link.label }} ↗</a
+                  >
+                }
+              }
+            </div>
+          }
+        </div>
+      </li>
+    }
+  </ol>
+</section>

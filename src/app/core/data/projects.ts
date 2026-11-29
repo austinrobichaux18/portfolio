@@ -937,6 +937,67 @@ export const projects: Project[] = [
     },
 
     {
+        id: 'japanese-how-to-start',
+
+        title: 'Japanese: How to Start',
+
+        description:
+            'A numbered beginner roadmap for learning Japanese, rendered entirely from a typed step data file, with per-step timing badges, warning callouts, and links that route internally to this site\'s own Kana and Grammar tools or out to external resources.',
+
+        tags: [
+            'Angular',
+            'TypeScript',
+            'Control Flow'
+        ],
+
+        result:
+            'A self-contained tool in this site\'s "Other Modules" section.',
+
+        link: '/projects/japanese-how-to-start',
+
+        overview: [
+            'Lays out the order to learn Japanese in, from reading the Moe Way guide and drilling hiragana through daily Anki limits, a capped first pass of Cure Dolly grammar, and finally sentence mining and no-subs immersion.',
+            'Acts as the entry point for the Japanese tools on this site: steps hand off to the Kana trainer, the Grammar module, and the Learning Resources hub at the moment they become useful.'
+        ],
+
+        myRole:
+            'Wrote the roadmap from my own study experience, designed the step model, and built the page.',
+
+        technicalChallenges: [
+            {
+                title: 'Mixed Internal and External Links',
+                description:
+                    'Each step link carries either an external url or an in-app route; the template renders routerLink for routes (no full page reload, lazy-loaded target) and a new-tab anchor for URLs, and a spec asserts every link sets exactly one of the two.'
+            },
+            {
+                title: 'Optional Step Sections',
+                description:
+                    'Duration badges, bullet lists, and warning callouts are all optional fields, so steps of very different shapes render from one template with @if blocks instead of per-step markup.'
+            }
+        ],
+
+        architecture: [
+            'Static step data (core/data)',
+            'Standalone component with RouterLink',
+            'Angular @for / @if control flow'
+        ],
+
+        deepDive: [
+            {
+                title: 'Accessible Numbering',
+                description:
+                    'The visual step number is aria-hidden, while each heading carries a visually-hidden "Step N:" prefix inside a semantic ordered list, so screen readers announce position once rather than twice.'
+            }
+        ],
+
+        links: {
+            demo: 'https://austinrobichaux.com/other-modules/japanese-how-to-start',
+            github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/japanese-how-to-start'
+        }
+
+    },
+
+    {
         id: 'learning-resources',
 
         title: 'Japanese Learning Resources',

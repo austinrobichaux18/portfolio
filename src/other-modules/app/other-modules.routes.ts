@@ -18,6 +18,14 @@ export const routes: Routes = [
     title: 'LocalFlix | Austin Robichaux',
   },
   {
+    path: 'japanese-how-to-start',
+    loadComponent: () =>
+      import('./pages/japanese-how-to-start/japanese-how-to-start').then(
+        (m) => m.JapaneseHowToStart,
+      ),
+    title: 'Japanese: How to Start | Austin Robichaux',
+  },
+  {
     path: 'kana',
     loadComponent: () => import('./pages/kana/kana').then((m) => m.Kana),
     title: 'Japanese Kana | Austin Robichaux',
