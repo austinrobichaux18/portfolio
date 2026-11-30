@@ -576,6 +576,20 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         en: 'What time does breakfast start?',
       },
       {
+        no: 107,
+        ja: '{朝食|ちょうしょく}は{料金|りょうきん}に{含|ふく}まれていますか？',
+        romaji: 'choushoku wa ryoukin ni fukumarete imasu ka?',
+        en: 'Is breakfast included in the price?',
+        note: 'Listen for "tsuite imasu" (included) or "betsu ryoukin" (extra charge). Room-only plans are called sudomari.',
+      },
+      {
+        no: 108,
+        ja: 'ここで{夕食|ゆうしょく}は{食|た}べられますか？',
+        romaji: 'koko de yuushoku wa taberaremasu ka?',
+        en: 'Can I have dinner here?',
+        note: 'Ryokan often serve dinner only if it was booked with the room; business hotels usually have none.',
+      },
+      {
         no: 93,
         ja: 'タクシーを{呼|よ}んでいただけますか？',
         romaji: 'takushii o yonde itadakemasu ka?',
