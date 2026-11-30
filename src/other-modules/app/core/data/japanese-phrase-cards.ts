@@ -70,7 +70,6 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         answers: [
           { ja: '{現金|げんきん}のみ', en: 'Cash only' },
           { ja: 'カードOK', en: 'Card OK' },
-          { ja: '{交通系|こうつうけい}IC OK', en: 'IC card (Suica) OK' },
         ],
       },
     ],
