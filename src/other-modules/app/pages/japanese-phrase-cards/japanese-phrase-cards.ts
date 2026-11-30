@@ -1,8 +1,10 @@
 /** Japanese Travel Phrase Cards: searchable, filterable phrase cards with a full-screen "show" mode to hold up to a local. */
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, HostListener, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PHRASE_CARD_GROUPS } from '../../core/data/japanese-phrase-cards';
 import { PhraseCard, PhraseCardGroup } from '../../core/models/PhraseCard';
+import { FuriganaPipe, plainJapanese } from './furigana';
 
 export const ALL_GROUPS = 'all';
 
@@ -22,7 +24,7 @@ export function filterGroups(
             (p) =>
               p.en.toLowerCase().includes(q) ||
               p.romaji.toLowerCase().includes(q) ||
-              p.ja.includes(q),
+              plainJapanese(p.ja).includes(q),
           )
         : g.phrases,
     }))
@@ -31,7 +33,7 @@ export function filterGroups(
 
 @Component({
   selector: 'app-japanese-phrase-cards',
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet, FuriganaPipe],
   templateUrl: './japanese-phrase-cards.html',
   styleUrl: './japanese-phrase-cards.scss',
 })

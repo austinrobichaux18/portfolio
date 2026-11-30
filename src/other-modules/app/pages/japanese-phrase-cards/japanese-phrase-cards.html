@@ -48,7 +48,11 @@
       <div class="card-grid">
         @for (phrase of group.phrases; track phrase.ja) {
           <button type="button" class="phrase-card" (click)="show(phrase)">
-            <span class="ja" lang="ja">{{ phrase.ja }}</span>
+            <span class="ja" lang="ja"
+              ><ng-container
+                *ngTemplateOutlet="furigana; context: { $implicit: phrase.ja }"
+              ></ng-container
+            ></span>
             <span class="romaji">{{ phrase.romaji }}</span>
             <span class="en">{{ phrase.en }}</span>
             @if (phrase.note) {
@@ -66,7 +70,9 @@
 @if (shown(); as phrase) {
   <div class="show-overlay" role="dialog" aria-modal="true" [attr.aria-label]="phrase.en">
     <button type="button" class="show-card" (click)="close()" aria-label="Close">
-      <span class="show-ja" lang="ja">{{ phrase.ja }}</span>
+      <span class="show-ja" lang="ja"
+        ><ng-container *ngTemplateOutlet="furigana; context: { $implicit: phrase.ja }"></ng-container
+      ></span>
       <span class="show-en">{{ phrase.en }}</span>
       <span class="show-romaji">{{ phrase.romaji }}</span>
     </button>
@@ -77,3 +83,14 @@
     </div>
   </div>
 }
+
+<!-- Japanese with furigana: each marked kanji run becomes <ruby>. -->
+<ng-template #furigana let-ja>
+  @for (seg of ja | furigana; track $index) {
+    @if (seg.reading) {
+      <ruby>{{ seg.text }}<rt>{{ seg.reading }}</rt></ruby>
+    } @else {
+      <span>{{ seg.text }}</span>
+    }
+  }
+</ng-template>

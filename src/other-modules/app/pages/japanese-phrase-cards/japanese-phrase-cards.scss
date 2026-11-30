@@ -29,6 +29,12 @@ h1 {
     sans-serif;
 }
 
+rt {
+  font-size: 0.45em;
+  font-weight: 500;
+  color: #8f9bad;
+}
+
 .controls {
   display: flex;
   flex-direction: column;
@@ -115,7 +121,7 @@ h1 {
   color: #f2f5f8;
   font-size: 1.75rem;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.8;
 }
 
 .romaji {
@@ -176,7 +182,7 @@ h1 {
   color: #f2f5f8;
   font-size: clamp(2.4rem, 11vw, 5rem);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.8;
 }
 
 .show-en {

@@ -2,6 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ALL_GROUPS, JapanesePhraseCards, filterGroups } from './japanese-phrase-cards';
 import { PHRASE_CARD_GROUPS } from '../../core/data/japanese-phrase-cards';
+import { parseFurigana, plainJapanese } from './furigana';
+
+/** Visible base text of a node, without the furigana readings. */
+function baseText(node: Element | null): string {
+  const copy = node!.cloneNode(true) as Element;
+  copy.querySelectorAll('rt').forEach((rt) => rt.remove());
+  return copy.textContent!.replace(/\s+/g, '');
+}
 
 describe('PHRASE_CARD_GROUPS data', () => {
   it('has unique group ids and unique Japanese per group', () => {
@@ -10,6 +18,17 @@ describe('PHRASE_CARD_GROUPS data', () => {
     for (const g of PHRASE_CARD_GROUPS) {
       const ja = g.phrases.map((p) => p.ja);
       expect(new Set(ja).size).toBe(ja.length);
+    }
+  });
+
+  it('gives every kanji a furigana reading', () => {
+    for (const g of PHRASE_CARD_GROUPS) {
+      for (const p of g.phrases) {
+        for (const seg of parseFurigana(p.ja)) {
+          if (seg.reading) expect(seg.reading).toMatch(/^[\p{Script=Hiragana}ー]+$/u);
+          else expect(seg.text, p.ja).not.toMatch(/[\p{Script=Han}々]/u);
+        }
+      }
     }
   });
 
@@ -24,12 +43,25 @@ describe('PHRASE_CARD_GROUPS data', () => {
   });
 });
 
+describe('furigana markup', () => {
+  it('splits marked kanji runs from plain kana', () => {
+    expect(parseFurigana('{英語|えいご}を{話|はな}せますか？')).toEqual([
+      { text: '英語', reading: 'えいご' },
+      { text: 'を' },
+      { text: '話', reading: 'はな' },
+      { text: 'せますか？' },
+    ]);
+    expect(plainJapanese('{英語|えいご}を{話|はな}せますか？')).toBe('英語を話せますか？');
+  });
+});
+
 describe('filterGroups', () => {
   it('matches English, romaji or Japanese case-insensitively', () => {
     const byEn = filterGroups(PHRASE_CARD_GROUPS, ALL_GROUPS, 'BATHROOM');
     expect(byEn.flatMap((g) => g.phrases).map((p) => p.ja)).toContain('トイレはどこですか？');
     expect(filterGroups(PHRASE_CARD_GROUPS, ALL_GROUPS, 'ikura').length).toBeGreaterThan(0);
     expect(filterGroups(PHRASE_CARD_GROUPS, ALL_GROUPS, 'おすすめ').length).toBeGreaterThan(0);
+    expect(filterGroups(PHRASE_CARD_GROUPS, ALL_GROUPS, '観光客').length).toBe(1);
   });
 
   it('limits to one group and drops empty groups', () => {
@@ -57,15 +89,23 @@ describe('JapanesePhraseCards', () => {
     expect(el.querySelectorAll('.phrase-card').length).toBe(total);
   });
 
+  it('renders kanji with furigana above them', () => {
+    const rubies = Array.from(el.querySelectorAll('.ja ruby'));
+    const english = rubies.find((r) => baseText(r) === '英語');
+    expect(english?.querySelector('rt')?.textContent).toBe('えいご');
+  });
+
   it('opens show mode on tap, steps with wrap-around, and closes on Escape', async () => {
     el.querySelector<HTMLButtonElement>('.phrase-card')!.click();
     await fixture.whenStable();
-    expect(el.querySelector('.show-ja')?.textContent).toBe(PHRASE_CARD_GROUPS[0].phrases[0].ja);
+    expect(baseText(el.querySelector('.show-ja'))).toBe(
+      plainJapanese(PHRASE_CARD_GROUPS[0].phrases[0].ja),
+    );
 
     fixture.componentInstance.step(-1);
     await fixture.whenStable();
     const last = PHRASE_CARD_GROUPS.at(-1)!.phrases.at(-1)!;
-    expect(el.querySelector('.show-ja')?.textContent).toBe(last.ja);
+    expect(baseText(el.querySelector('.show-ja'))).toBe(plainJapanese(last.ja));
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();

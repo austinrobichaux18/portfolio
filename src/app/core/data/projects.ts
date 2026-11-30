@@ -972,7 +972,7 @@ export const projects: Project[] = [
             {
                 title: 'Readable Japanese at a Distance',
                 description:
-                    'Japanese text is tagged lang="ja" with a Japanese font stack so browsers pick Japanese rather than Chinese glyph forms, and show-mode text scales with the viewport via clamp().'
+                    'Japanese text is tagged lang="ja" with a Japanese font stack so browsers pick Japanese rather than Chinese glyph forms, and show-mode text scales with the viewport via clamp(). Every kanji carries furigana: the data marks readings inline as {漢字|かんじ}, a pipe parses them into <ruby> segments, search runs on the stripped text, and a spec fails if any kanji is left without a reading.'
             }
         ],
 
