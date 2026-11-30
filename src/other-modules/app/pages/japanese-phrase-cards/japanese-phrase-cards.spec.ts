@@ -4,8 +4,17 @@ import {
   ALL_GROUPS,
   JapanesePhraseCards,
   filterGroups,
+  widestLine,
   withPersonalGroups,
 } from './japanese-phrase-cards';
+
+describe('widestLine', () => {
+  it('measures the longest line, with ASCII narrower than kanji', () => {
+    expect(widestLine('ホテル東京\n東京都新宿区')).toBe(6);
+    expect(widestLine('ホテル東京 東京都新宿区西新宿1-2-3')).toBeCloseTo(9 + 5 * 0.6);
+    expect(widestLine('')).toBe(1);
+  });
+});
 import { PHRASE_CARD_GROUPS } from '../../core/data/japanese-phrase-cards';
 import { parseFurigana, plainJapanese } from './furigana';
 

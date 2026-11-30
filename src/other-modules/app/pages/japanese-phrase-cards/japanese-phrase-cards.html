@@ -103,13 +103,13 @@
       }
     </div>
     <details class="mine-panel">
-      <summary>Add your own card (hotel address, station name…)</summary>
+      <summary class="chip">＋ Add your own card</summary>
       <form class="mine-form" (submit)="$event.preventDefault(); addMine(mineText)">
         <textarea
           #mineText
           rows="3"
           aria-label="Text for your own card"
-          placeholder="Paste your hotel's name and address in Japanese, or anything else to show big"
+          placeholder="Hotel name and address, a station name… in Japanese. Line breaks are kept."
         ></textarea>
         <button type="submit" class="chip">Add card</button>
       </form>
@@ -140,7 +140,7 @@
                 Mine
               }
             </span>
-            <span class="ja" lang="ja"
+            <span class="ja" lang="ja" [class.own-text]="!phrase.no"
               ><ng-container
                 *ngTemplateOutlet="furigana; context: { $implicit: phrase.ja }"
               ></ng-container
@@ -189,7 +189,11 @@
           Delete card
         </button>
       }
-      <span class="show-ja" lang="ja"
+      <span
+        class="show-ja"
+        lang="ja"
+        [class.own-text]="!phrase.no"
+        [style.--line-chars]="phrase.no ? null : widestLine(phrase.ja)"
         ><ng-container
           *ngTemplateOutlet="furigana; context: { $implicit: phrase.ja }"
         ></ng-container

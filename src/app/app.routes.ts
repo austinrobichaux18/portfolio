@@ -1,4 +1,6 @@
+import { provideEnvironmentInitializer } from '@angular/core';
 import { Routes } from '@angular/router';
+import { registerOfflineCache } from '../other-modules/app/offline-cache';
 
 export const routes: Routes = [
 
@@ -53,6 +55,7 @@ export const routes: Routes = [
 
     {
         path: 'other-modules',
+        providers: [provideEnvironmentInitializer(() => registerOfflineCache())],
         loadChildren: () =>
             import('../other-modules/app/other-modules.routes').then((m) => m.routes)
     },

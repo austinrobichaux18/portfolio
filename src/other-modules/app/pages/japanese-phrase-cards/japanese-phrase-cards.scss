@@ -309,8 +309,27 @@ rt {
   font-size: 0.9rem;
 
   summary {
-    cursor: pointer;
+    display: inline-block;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
   }
+}
+
+// My Cards text (addresses): keep the user's line breaks and break only at spaces, so 東京都 never
+// splits into 東 / 京都 (which reads as Kyoto). A run too long for the line still wraps as a fallback.
+.own-text {
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+// Fit the widest line (--line-chars, set from the text) to the card's width; cqi is % of .show-card.
+.show-ja.own-text {
+  font-size: clamp(1.4rem, calc(95cqi / var(--line-chars, 8)), 3.6rem);
+  line-height: 1.5;
 }
 
 .mine-form {
@@ -398,6 +417,7 @@ rt {
   align-items: center;
   gap: 24px;
   padding: 48px 24px 24px; // top clears the card number so furigana never sits under it
+  container-type: inline-size; // My Card text sizes itself in cqi
   font: inherit;
   text-align: center;
   background: #171f2b;

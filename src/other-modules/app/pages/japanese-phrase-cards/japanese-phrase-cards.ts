@@ -47,6 +47,15 @@ export function myCard(text: string): PhraseCard {
   return { no: 0, ja: text, romaji: '', en: '' };
 }
 
+/** Widest line of a My Card in full-width characters (ASCII counts ~0.6), so show mode can size
+ *  the text to fit and an address like 西新宿1-2-3 isn't split mid-number. */
+export function widestLine(text: string): number {
+  const widths = text
+    .split(/[\s　]+/)
+    .map((line) => [...line].reduce((w, ch) => w + (ch.charCodeAt(0) < 0x80 ? 0.6 : 1), 0));
+  return Math.max(1, ...widths);
+}
+
 /** "My Cards" and "Starred" groups (when non-empty) ahead of the phrase groups. */
 export function withPersonalGroups(
   groups: PhraseCardGroup[],
@@ -182,6 +191,8 @@ export class JapanesePhraseCards {
     this.wakeLock?.release().catch(() => {});
     this.wakeLock = null;
   }
+
+  readonly widestLine = widestLine;
 
   isStarred(phrase: PhraseCard): boolean {
     return this.starred().includes(phrase.ja);

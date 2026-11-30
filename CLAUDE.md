@@ -64,6 +64,8 @@ Directory layout:
 
 A separate tree of small standalone tools (Quiz, LocalFlix, Japanese Kana Trainer, Investment Calculator, US Career Data), lazy-loaded into the main app at `/other-modules` via `loadChildren` in `app.routes.ts` pointing at `other-modules/app/other-modules.routes.ts`. Each tool lives in its own folder under `src/other-modules/app/pages/`, mirrors the main app's model/data/page layout, and is listed on the Other Modules home page (`other-modules-home`) from `src/other-modules/app/core/data/modules.ts`.
 
+Other Modules work offline: Angular's service worker (`ngsw-config.json`, `serviceWorker` in the production build config) is registered with scope `/other-modules/` by `offline-cache.ts`, via a route provider on the `other-modules` route. The main site is outside that scope and never cached; `ng serve` skips registration.
+
 **Checklist — whenever a module here is added or meaningfully changed:**
 1. Add or update a matching case-study entry in `src/app/core/data/projects.ts` (the main `/projects` page) — keep it tech-centered (`overview`/`myRole`/`technicalChallenges`/`architecture`/`deepDive`) following the pattern already used for the other Other Modules entries there, with `link: '/projects/<id>'` and `links.demo`/`links.github` pointing at the live route and GitHub subfolder. Describe it as "a self-contained tool in this site's 'Other Modules' section" rather than counting how many tools exist (that count goes stale).
 2. Bump that module's `lastUpdated` date in `src/other-modules/app/core/data/modules.ts` to the current date.
