@@ -90,7 +90,7 @@
       >
         All
       </button>
-      @for (group of groups; track group.id) {
+      @for (group of groups(); track group.id) {
         <button
           type="button"
           class="chip"
@@ -102,6 +102,19 @@
         </button>
       }
     </div>
+    <details class="mine-panel">
+      <summary>Add your own card (hotel address, station name…)</summary>
+      <form class="mine-form" (submit)="$event.preventDefault(); addMine(mineText)">
+        <textarea
+          #mineText
+          rows="3"
+          aria-label="Text for your own card"
+          placeholder="Paste your hotel's name and address in Japanese, or anything else to show big"
+        ></textarea>
+        <button type="submit" class="chip">Add card</button>
+      </form>
+      <p class="mine-hint">Kept in this browser only. Open a card to delete it.</p>
+    </details>
   </div>
 
   @for (group of visibleGroups(); track group.id) {
@@ -117,14 +130,27 @@
             (keydown.enter)="show(phrase)"
             (keydown.space)="$event.preventDefault(); show(phrase)"
           >
-            <span class="card-no">#{{ phrase.no }}</span>
+            <span class="card-no">
+              @if (isStarred(phrase)) {
+                <span class="star-mark" aria-label="Starred">★</span>
+              }
+              @if (phrase.no) {
+                #{{ phrase.no }}
+              } @else {
+                Mine
+              }
+            </span>
             <span class="ja" lang="ja"
               ><ng-container
                 *ngTemplateOutlet="furigana; context: { $implicit: phrase.ja }"
               ></ng-container
             ></span>
-            <span class="romaji">{{ phrase.romaji }}</span>
-            <span class="en">{{ phrase.en }}</span>
+            @if (phrase.romaji) {
+              <span class="romaji">{{ phrase.romaji }}</span>
+            }
+            @if (phrase.en) {
+              <span class="en">{{ phrase.en }}</span>
+            }
             @if (phrase.note) {
               <span class="note">{{ phrase.note }}</span>
             }
@@ -143,14 +169,37 @@
 @if (shown(); as phrase) {
   <div class="show-overlay" role="dialog" aria-modal="true" [attr.aria-label]="phrase.en">
     <div class="show-card" (click)="unlessSelecting(close)">
-      <span class="card-no">#{{ phrase.no }}</span>
+      @if (phrase.no) {
+        <span class="card-no">#{{ phrase.no }}</span>
+        <button
+          type="button"
+          class="show-corner"
+          [class.on]="isStarred(phrase)"
+          [attr.aria-pressed]="isStarred(phrase)"
+          (click)="$event.stopPropagation(); toggleStar(phrase)"
+        >
+          {{ isStarred(phrase) ? '★ Starred' : '☆ Star' }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="show-corner"
+          (click)="$event.stopPropagation(); deleteMine(phrase)"
+        >
+          Delete card
+        </button>
+      }
       <span class="show-ja" lang="ja"
         ><ng-container
           *ngTemplateOutlet="furigana; context: { $implicit: phrase.ja }"
         ></ng-container
       ></span>
-      <span class="show-en">{{ phrase.en }}</span>
-      <span class="show-romaji">{{ phrase.romaji }}</span>
+      @if (phrase.en) {
+        <span class="show-en">{{ phrase.en }}</span>
+      }
+      @if (phrase.romaji) {
+        <span class="show-romaji">{{ phrase.romaji }}</span>
+      }
       @if (phrase.answers) {
         <div class="show-answers" (click)="$event.stopPropagation()">
           <span class="show-answers-label" lang="ja"

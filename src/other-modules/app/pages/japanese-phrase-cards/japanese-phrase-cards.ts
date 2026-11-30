@@ -1,9 +1,18 @@
 /**
  * Japanese Travel Phrase Cards: searchable, filterable phrase cards with a full-screen "show" mode to
- * hold up to a local, under a yen panel (converter plus typical prices in a chosen home currency).
+ * hold up to a local (screen kept awake), under a yen panel (converter plus typical prices in a chosen
+ * home currency). Starred cards and the traveler's own text cards are kept in this browser.
  */
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, HostListener, computed, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PHRASE_CARD_GROUPS } from '../../core/data/japanese-phrase-cards';
 import { HOME_CURRENCIES, RATES_DATE, ROUND_YEN, YEN_PRICES } from '../../core/data/yen-prices';
@@ -12,6 +21,47 @@ import { FuriganaPipe, plainJapanese } from './furigana';
 import { formatMoney, formatYen, formatYenShort, yenTo } from './yen';
 
 const CURRENCY_KEY = 'phrase-cards.currency';
+const STARRED_KEY = 'phrase-cards.starred';
+const MINE_KEY = 'phrase-cards.mine';
+
+/** A list of strings kept in localStorage; empty if storage is blocked or holds junk. */
+function loadList(key: string): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveList(key: string, list: string[]): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch {
+    // storage blocked: works for this visit only
+  }
+}
+
+/** The traveler's own text as a card: shown big like a phrase, numberless (no = 0), no English. */
+export function myCard(text: string): PhraseCard {
+  return { no: 0, ja: text, romaji: '', en: '' };
+}
+
+/** "My Cards" and "Starred" groups (when non-empty) ahead of the phrase groups. */
+export function withPersonalGroups(
+  groups: PhraseCardGroup[],
+  mine: string[],
+  starred: string[],
+): PhraseCardGroup[] {
+  const starredPhrases = groups.flatMap((g) => g.phrases).filter((p) => starred.includes(p.ja));
+  return [
+    ...(mine.length ? [{ id: 'mine', title: 'My Cards', phrases: mine.map(myCard) }] : []),
+    ...(starredPhrases.length
+      ? [{ id: 'starred', title: '★ Starred', phrases: starredPhrases }]
+      : []),
+    ...groups,
+  ];
+}
 
 function savedCurrency(): string {
   try {
@@ -60,7 +110,13 @@ export function filterGroups(
   styleUrl: './japanese-phrase-cards.scss',
 })
 export class JapanesePhraseCards {
-  readonly groups = PHRASE_CARD_GROUPS;
+  /** Japanese of the starred phrases (stable across renumbering). */
+  readonly starred = signal(loadList(STARRED_KEY));
+  /** Text of the traveler's own cards, e.g. a hotel address. */
+  readonly mine = signal(loadList(MINE_KEY));
+  readonly groups = computed(() =>
+    withPersonalGroups(PHRASE_CARD_GROUPS, this.mine(), this.starred()),
+  );
   /** Shown above a question's answers in show mode: "Please point to your answer". */
   readonly pointPrompt = '{答|こた}えを{指|ゆび}さしてください';
   readonly allGroups = ALL_GROUPS;
@@ -81,7 +137,9 @@ export class JapanesePhraseCards {
 
   readonly groupId = signal<string>(ALL_GROUPS);
   readonly query = signal('');
-  readonly visibleGroups = computed(() => filterGroups(this.groups, this.groupId(), this.query()));
+  readonly visibleGroups = computed(() =>
+    filterGroups(this.groups(), this.groupId(), this.query()),
+  );
   /** Visible phrases in display order, so show mode can step through them. */
   readonly visiblePhrases = computed(() => this.visibleGroups().flatMap((g) => g.phrases));
 
@@ -91,6 +149,77 @@ export class JapanesePhraseCards {
     const i = this.shownIndex();
     return i === null ? null : (this.visiblePhrases()[i] ?? null);
   });
+
+  private wakeLock: WakeLockSentinel | null = null;
+
+  constructor() {
+    // Keep the screen on while a card is held up, so it doesn't dim mid-read.
+    effect(() => (this.shown() ? this.keepAwake() : this.releaseWake()));
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && this.shown()) this.keepAwake();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('visibilitychange', onVisible);
+      this.releaseWake();
+    });
+  }
+
+  private keepAwake(): void {
+    if (this.wakeLock && !this.wakeLock.released) return;
+    navigator.wakeLock
+      ?.request('screen')
+      .then((lock) => {
+        if (this.shown()) this.wakeLock = lock;
+        else lock.release();
+      })
+      .catch(() => {
+        // not allowed (low battery, unsupported): the screen just follows its normal timeout
+      });
+  }
+
+  private releaseWake(): void {
+    this.wakeLock?.release().catch(() => {});
+    this.wakeLock = null;
+  }
+
+  isStarred(phrase: PhraseCard): boolean {
+    return this.starred().includes(phrase.ja);
+  }
+
+  toggleStar(phrase: PhraseCard): void {
+    const keep = this.shown();
+    const list = this.isStarred(phrase)
+      ? this.starred().filter((ja) => ja !== phrase.ja)
+      : [...this.starred(), phrase.ja];
+    this.starred.set(list);
+    saveList(STARRED_KEY, list);
+    this.reshow(keep);
+  }
+
+  /** Adds the textarea's text as the traveler's own card and clears it. */
+  addMine(box: HTMLTextAreaElement): void {
+    const t = box.value.trim();
+    if (!t) return;
+    const list = [...this.mine().filter((m) => m !== t), t];
+    this.mine.set(list);
+    saveList(MINE_KEY, list);
+    box.value = '';
+  }
+
+  deleteMine(phrase: PhraseCard): void {
+    const list = this.mine().filter((m) => m !== phrase.ja);
+    this.mine.set(list);
+    saveList(MINE_KEY, list);
+    this.close();
+  }
+
+  /** Re-points show mode at the same card after the visible list changed under it. */
+  private reshow(phrase: PhraseCard | null): void {
+    if (!phrase) return;
+    const i = this.visiblePhrases().findIndex((p) => p.ja === phrase.ja && p.no === phrase.no);
+    this.shownIndex.set(i < 0 ? null : i);
+  }
 
   /** An amount of yen shown in the chosen home currency. */
   inHome(yen: number): string {

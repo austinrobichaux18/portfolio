@@ -29,7 +29,10 @@ Cards you hold up to a local: they read the Japanese, you read the English. Not 
   - A strip of round amounts, ¥100 ¥500 ¥1k ¥5k ¥10k (the coins and notes you hold), each converted (2026-11-30: "also add a flat like 1k yen = xx"). Short "k" labels keep five across at 360px.
   - On phones the prices are one line each with the notes hidden, so the panel doesn't bury the cards; the desktop shows tiles with notes.
 
-## Open ideas (not requested)
+- **Screen stays awake in show mode** via the Wake Lock API (2026-11-30, user picked it from suggestions). Released on close; silently skipped where unsupported.
+- **Star cards and add your own** (2026-11-30). Star/unstar from show mode's top-left button; starred cards (keyed by their Japanese, so renumbering is safe) appear in a "★ Starred" group at the top. "Add your own card" under the filters makes a numberless "My Cards" text card (hotel address, station name), deleted from show mode. Both live in localStorage only.
+- **Offline (pending user OK):** no service worker yet; `@angular/service-worker` isn't installed and adding it is a download plus a site-wide change, so it waits for the user's go-ahead.
+ (not requested)
 
 - Light/dark toggle in show mode if dark is hard to read in sunlight.
 - Hide notes or furigana on the small mobile cards if they look cramped.

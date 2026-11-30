@@ -1,6 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ALL_GROUPS, JapanesePhraseCards, filterGroups } from './japanese-phrase-cards';
+import {
+  ALL_GROUPS,
+  JapanesePhraseCards,
+  filterGroups,
+  withPersonalGroups,
+} from './japanese-phrase-cards';
 import { PHRASE_CARD_GROUPS } from '../../core/data/japanese-phrase-cards';
 import { parseFurigana, plainJapanese } from './furigana';
 
@@ -99,11 +104,24 @@ describe('filterGroups', () => {
   });
 });
 
+describe('withPersonalGroups', () => {
+  it('puts My Cards then Starred ahead of the phrases, skipping empty ones', () => {
+    const ja = PHRASE_CARD_GROUPS[1].phrases[0].ja;
+    const ids = (m: string[], s: string[]) =>
+      withPersonalGroups(PHRASE_CARD_GROUPS, m, s)
+        .slice(0, 2)
+        .map((g) => g.id);
+    expect(ids(['Hotel X'], [ja])).toEqual(['mine', 'starred']);
+    expect(ids([], [])).toEqual(PHRASE_CARD_GROUPS.slice(0, 2).map((g) => g.id));
+  });
+});
+
 describe('JapanesePhraseCards', () => {
   let fixture: ComponentFixture<JapanesePhraseCards>;
   let el: HTMLElement;
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [JapanesePhraseCards],
       providers: [provideRouter([])],
@@ -178,5 +196,43 @@ describe('JapanesePhraseCards', () => {
     await fixture.whenStable();
     expect(rate()).toContain('€');
     expect(el.querySelectorAll('.price').length).toBeGreaterThan(0);
+  });
+
+  it('stars a card from show mode, keeps showing it, and remembers it', async () => {
+    const c = fixture.componentInstance;
+    const phrase = PHRASE_CARD_GROUPS[2].phrases[0];
+    c.show(phrase);
+    c.toggleStar(phrase);
+    await fixture.whenStable();
+    expect(c.groups()[0].id).toBe('starred');
+    expect(c.shown()?.ja).toBe(phrase.ja);
+    expect(JSON.parse(localStorage.getItem('phrase-cards.starred')!)).toEqual([phrase.ja]);
+  });
+
+  it('adds and deletes your own card', async () => {
+    const c = fixture.componentInstance;
+    const box = document.createElement('textarea');
+    box.value = '  ホテルX 東京都  ';
+    c.addMine(box);
+    expect(box.value).toBe('');
+    expect(c.groups()[0].phrases[0].ja).toBe('ホテルX 東京都');
+    c.show(c.groups()[0].phrases[0]);
+    c.deleteMine(c.shown()!);
+    expect(c.groups()[0].id).not.toBe('mine');
+    expect(c.shown()).toBeNull();
+  });
+
+  it('keeps the screen awake while a card is shown', async () => {
+    const release = vi.fn(() => Promise.resolve());
+    const request = vi.fn(() => Promise.resolve({ released: false, release }));
+    Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+    const c = fixture.componentInstance;
+    c.show(PHRASE_CARD_GROUPS[0].phrases[0]);
+    await fixture.whenStable();
+    expect(request).toHaveBeenCalledWith('screen');
+    c.close();
+    await fixture.whenStable();
+    expect(release).toHaveBeenCalled();
+    delete (navigator as { wakeLock?: unknown }).wakeLock;
   });
 });

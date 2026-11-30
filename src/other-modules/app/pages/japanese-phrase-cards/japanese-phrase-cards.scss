@@ -277,6 +277,68 @@ rt {
   font-variant-numeric: tabular-nums;
 }
 
+.star-mark {
+  margin-right: 4px;
+  color: #ff9f43;
+}
+
+/* Top-left of show mode: star a phrase, or delete one of your own cards. */
+.show-corner {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: #aeb8c6;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.on {
+    border-color: #ff9f43;
+    color: #ff9f43;
+  }
+}
+
+.mine-panel {
+  max-width: 480px;
+  color: #aeb8c6;
+  font-size: 0.9rem;
+
+  summary {
+    cursor: pointer;
+  }
+}
+
+.mine-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(23, 31, 43, 0.85);
+    color: #d6dde6;
+    font: inherit;
+    resize: vertical;
+  }
+}
+
+.mine-hint {
+  margin: 6px 0 0;
+  color: #6f7b8d;
+  font-size: 0.8rem;
+}
+
 .show-card .card-no {
   top: 16px;
   right: 20px;
