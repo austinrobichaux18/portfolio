@@ -942,7 +942,7 @@ export const projects: Project[] = [
         title: 'Japanese Travel Phrase Cards',
 
         description:
-            'Mobile-first phrase cards for travelers in Japan, rendered from a typed phrase data file, with search, situation filters, and a full-screen show mode built to be held up so a local reads the Japanese while the traveler reads the English.',
+            'Mobile-first phrase cards for travelers in Japan, rendered from a typed phrase data file, with search, situation filters, a yen converter with typical prices in six home currencies, and a full-screen show mode built to be held up so a local reads the Japanese while the traveler reads the English.',
 
         tags: [
             'Angular',

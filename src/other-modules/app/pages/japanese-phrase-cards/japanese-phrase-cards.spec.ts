@@ -136,4 +136,16 @@ describe('JapanesePhraseCards', () => {
     await fixture.whenStable();
     expect(el.querySelector('.show-overlay')).toBeNull();
   });
+
+  it('converts the yen panel to the chosen currency', async () => {
+    const rate = () => el.querySelector('.yen-rate')!.textContent!;
+    expect(rate()).toContain('$');
+    const eur = Array.from(el.querySelectorAll<HTMLButtonElement>('.yen-panel .chip')).find(
+      (b) => b.textContent!.trim() === 'EUR',
+    )!;
+    eur.click();
+    await fixture.whenStable();
+    expect(rate()).toContain('€');
+    expect(el.querySelectorAll('.price').length).toBeGreaterThan(0);
+  });
 });

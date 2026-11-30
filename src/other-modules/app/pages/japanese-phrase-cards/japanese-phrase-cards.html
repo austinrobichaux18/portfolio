@@ -9,6 +9,59 @@
     </p>
   </header>
 
+  <details class="yen-panel" open>
+    <summary>
+      <span class="yen-title">Yen</span>
+      <span class="yen-rate"
+        >¥1,000 ≈ {{ inHome(1000) }} · 1 {{ currency().code }} ≈ {{ oneHomeInYen() }}</span
+      >
+    </summary>
+
+    <div class="chips" role="group" aria-label="Your currency">
+      @for (c of currencies; track c.code) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="currency().code === c.code"
+          [attr.aria-pressed]="currency().code === c.code"
+          [title]="c.name"
+          (click)="setCurrency(c.code)"
+        >
+          {{ c.code }}
+        </button>
+      }
+    </div>
+
+    <label class="converter">
+      <span class="converter-yen">
+        ¥<input
+          type="text"
+          inputmode="decimal"
+          aria-label="Amount in yen"
+          [value]="yenAmount()"
+          (input)="setYenAmount($any($event.target).value)"
+        />
+      </span>
+      <span class="converter-out">≈ {{ inHome(yenAmount()) }}</span>
+    </label>
+
+    <ul class="price-grid">
+      @for (p of prices; track p.item) {
+        <li class="price">
+          <span class="price-item">{{ p.item }}</span>
+          <span class="price-amounts"
+            ><b>{{ formatYen(p.yen) }}</b> ≈ {{ inHome(p.yen) }}</span
+          >
+          <span class="price-note">{{ p.note }}</span>
+        </li>
+      }
+    </ul>
+    <p class="yen-source">
+      ECB reference rates from {{ ratesDate }}. Typical 2026 prices, tax included; cash machines and
+      card fees will give you a slightly worse rate.
+    </p>
+  </details>
+
   <div class="controls">
     <input
       type="search"

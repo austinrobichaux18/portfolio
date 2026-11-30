@@ -1,10 +1,27 @@
-/** Japanese Travel Phrase Cards: searchable, filterable phrase cards with a full-screen "show" mode to hold up to a local. */
+/**
+ * Japanese Travel Phrase Cards: searchable, filterable phrase cards with a full-screen "show" mode to
+ * hold up to a local, under a yen panel (converter plus typical prices in a chosen home currency).
+ */
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, HostListener, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PHRASE_CARD_GROUPS } from '../../core/data/japanese-phrase-cards';
+import { HOME_CURRENCIES, RATES_DATE, YEN_PRICES } from '../../core/data/yen-prices';
 import { PhraseCard, PhraseCardGroup } from '../../core/models/PhraseCard';
 import { FuriganaPipe, plainJapanese } from './furigana';
+import { formatMoney, formatYen, yenTo } from './yen';
+
+const CURRENCY_KEY = 'phrase-cards.currency';
+
+function savedCurrency(): string {
+  try {
+    const code = localStorage.getItem(CURRENCY_KEY);
+    if (HOME_CURRENCIES.some((c) => c.code === code)) return code!;
+  } catch {
+    // storage blocked: fall back to the default
+  }
+  return HOME_CURRENCIES[0].code;
+}
 
 export const ALL_GROUPS = 'all';
 
@@ -46,6 +63,18 @@ export class JapanesePhraseCards {
   readonly groups = PHRASE_CARD_GROUPS;
   readonly allGroups = ALL_GROUPS;
 
+  readonly currencies = HOME_CURRENCIES;
+  readonly prices = YEN_PRICES;
+  readonly ratesDate = RATES_DATE;
+  readonly formatYen = formatYen;
+
+  readonly currencyCode = signal(savedCurrency());
+  readonly currency = computed(
+    () => HOME_CURRENCIES.find((c) => c.code === this.currencyCode()) ?? HOME_CURRENCIES[0],
+  );
+  /** Yen typed into the converter. */
+  readonly yenAmount = signal(1000);
+
   readonly groupId = signal<string>(ALL_GROUPS);
   readonly query = signal('');
   readonly visibleGroups = computed(() => filterGroups(this.groups, this.groupId(), this.query()));
@@ -58,6 +87,30 @@ export class JapanesePhraseCards {
     const i = this.shownIndex();
     return i === null ? null : (this.visiblePhrases()[i] ?? null);
   });
+
+  /** An amount of yen shown in the chosen home currency. */
+  inHome(yen: number): string {
+    return formatMoney(yenTo(yen, this.currency()), this.currency());
+  }
+
+  /** Yen for one unit of the home currency, e.g. "¥160" for 1 USD. */
+  oneHomeInYen(): string {
+    return formatYen(1 / yenTo(1, this.currency()));
+  }
+
+  setCurrency(code: string): void {
+    this.currencyCode.set(code);
+    try {
+      localStorage.setItem(CURRENCY_KEY, code);
+    } catch {
+      // storage blocked: the choice just won't be remembered
+    }
+  }
+
+  setYenAmount(value: string): void {
+    const n = Number(value.replace(/[^\d.]/g, ''));
+    this.yenAmount.set(Number.isFinite(n) ? n : 0);
+  }
 
   setQuery(value: string): void {
     this.query.set(value);

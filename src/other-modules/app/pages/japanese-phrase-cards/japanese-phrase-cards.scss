@@ -36,6 +36,123 @@ rt {
   color: #8f9bad;
 }
 
+.yen-panel {
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  background: rgba(23, 31, 43, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+
+  summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    cursor: pointer;
+  }
+
+  &[open] summary {
+    margin-bottom: 12px;
+  }
+
+  .chips {
+    margin-bottom: 12px;
+  }
+}
+
+.yen-title {
+  color: #f2f5f8;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.yen-rate {
+  color: #49c6ff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.converter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f2f5f8;
+}
+
+.converter-yen {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  input {
+    width: 8ch;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(10, 14, 20, 0.6);
+    color: #f2f5f8;
+    font: inherit;
+
+    &:focus-visible {
+      border-color: #49c6ff;
+      outline: none;
+    }
+  }
+}
+
+.converter-out {
+  color: #49c6ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.price-item {
+  color: #d6dde6;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.price-amounts {
+  color: #49c6ff;
+  font-variant-numeric: tabular-nums;
+
+  b {
+    color: #f2f5f8;
+  }
+}
+
+.price-note {
+  color: #8f9bad;
+  font-size: 0.75rem;
+}
+
+.yen-source {
+  margin: 12px 0 0;
+  color: #6f7b8d;
+  font-size: 0.75rem;
+}
+
 .controls {
   display: flex;
   flex-direction: column;
@@ -236,6 +353,32 @@ rt {
 }
 
 @media (max-width: 560px) {
+  // One line per price on phones so the panel doesn't bury the cards; notes stay on desktop.
+  .price-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .price {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 8px;
+    padding: 7px 2px;
+    border-radius: 0;
+    background: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .price-amounts {
+    white-space: nowrap;
+  }
+
+  .price-note {
+    display: none;
+  }
+
   h1 {
     font-size: 2.2rem;
   }
