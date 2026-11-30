@@ -1,6 +1,6 @@
 /** One Japanese travel phrase card: Japanese for the local to read, English for the traveler. */
 export interface PhraseCard {
-  /** Card number shown top right and searchable. Unique and permanent: a new phrase takes the next unused number. */
+  /** Card number shown top right and searchable: its position on the page (1, 2, 3…), assigned in the data file, not written by hand. */
   no: number;
   /** Japanese as a native speaker would write it, every kanji run marked with its reading: `{英語|えいご}を…`. */
   ja: string;

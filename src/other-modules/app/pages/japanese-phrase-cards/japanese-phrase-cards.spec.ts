@@ -21,10 +21,9 @@ describe('PHRASE_CARD_GROUPS data', () => {
     }
   });
 
-  it('gives every phrase a unique card number', () => {
+  it('numbers cards 1, 2, 3… in page order', () => {
     const nos = PHRASE_CARD_GROUPS.flatMap((g) => g.phrases.map((p) => p.no));
-    expect(nos.every((n) => Number.isInteger(n) && n > 0)).toBe(true);
-    expect(new Set(nos).size).toBe(nos.length);
+    expect(nos).toEqual(nos.map((_, i) => i + 1));
   });
 
   it('gives every kanji a furigana reading', () => {
@@ -153,7 +152,7 @@ describe('JapanesePhraseCards', () => {
   });
 
   it('shows pointable answers in show mode; tapping one highlights it without closing', async () => {
-    const card = PHRASE_CARD_GROUPS.flatMap((g) => g.phrases).find((p) => p.no === 109)!;
+    const card = PHRASE_CARD_GROUPS.flatMap((g) => g.phrases).find((p) => p.answers)!;
     fixture.componentInstance.show(card);
     await fixture.whenStable();
     const answers = el.querySelectorAll<HTMLElement>('.show-answer');

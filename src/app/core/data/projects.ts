@@ -967,7 +967,7 @@ export const projects: Project[] = [
             {
                 title: 'Show Mode Over Filtered Results',
                 description:
-                    'Search and the situation filter feed one computed list of visible phrases; show mode stores an index into that list, so previous/next wrap through exactly what is on screen, and keyboard arrows and Escape work on desktop. Every card carries a permanent number stored in the data (a spec enforces uniqueness), and a numeric query like "12" or "#12" jumps straight to that card. Cards are role="button" elements rather than <button>s so their text stays selectable on phones, and a tap that ends a text selection does not open show mode.'
+                    'Search and the situation filter feed one computed list of visible phrases; show mode stores an index into that list, so previous/next wrap through exactly what is on screen, and keyboard arrows and Escape work on desktop. Every card gets a number from its position, assigned once in the data file so there are never gaps (a spec checks the 1, 2, 3… order), and a numeric query like "12" or "#12" jumps straight to that card. Cards are role="button" elements rather than <button>s so their text stays selectable on phones, and a tap that ends a text selection does not open show mode.'
             },
             {
                 title: 'Readable Japanese at a Distance',
