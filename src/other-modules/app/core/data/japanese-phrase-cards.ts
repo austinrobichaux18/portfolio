@@ -61,6 +61,13 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         romaji: 'shashin o totte itadakemasu ka?',
         en: 'Could you take a photo of us?',
       },
+      {
+        no: 109,
+        ja: '{現金|げんきん}だけですか？カードも{使|つか}えますか？',
+        romaji: 'genkin dake desu ka? kaado mo tsukaemasu ka?',
+        en: 'Cash only, or can I pay by card?',
+        note: 'Listen for "genkin nomi" (cash only) or "tsukaemasu" (cards OK). Ask before you order.',
+      },
     ],
   },
   {
