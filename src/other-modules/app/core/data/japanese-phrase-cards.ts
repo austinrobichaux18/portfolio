@@ -146,6 +146,13 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         en: 'What food do you recommend around here?',
       },
       {
+        no: 110,
+        ja: 'この{子|こ}におすすめは{何|なん}ですか？',
+        romaji: 'kono ko ni osusume wa nan desu ka?',
+        en: "What's good for kids?",
+        note: 'Point to your child so they can judge the age. Works for food, places or things to do.',
+      },
+      {
         no: 22,
         ja: '{地元|じもと}の{人|ひと}が{行|い}くお{店|みせ}はありますか？',
         romaji: 'jimoto no hito ga iku omise wa arimasu ka?',
@@ -475,18 +482,6 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
           { ja: '{辛|から}くない', en: 'Not spicy' },
           { ja: '{少|すこ}し{辛|から}い', en: 'A little spicy' },
           { ja: 'とても{辛|から}い', en: 'Very spicy' },
-        ],
-      },
-      {
-        no: 110,
-        ja: 'この{子|こ}におすすめの{料理|りょうり}はありますか？',
-        romaji: 'kono ko ni osusume no ryouri wa arimasu ka?',
-        en: 'What do you recommend for this child to eat?',
-        note: 'Point to your child as you show this, so they can judge the age.',
-        answers: [
-          { ja: 'お{子様|こさま}メニューがあります', en: "There's a kids' menu" },
-          { ja: 'これがおすすめです', en: 'This one (they point at the menu)' },
-          { ja: '{特|とく}にありません', en: 'Nothing special for kids' },
         ],
       },
     ],
