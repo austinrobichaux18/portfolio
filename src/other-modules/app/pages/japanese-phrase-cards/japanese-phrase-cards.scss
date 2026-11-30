@@ -25,11 +25,12 @@ h1 {
 }
 
 [lang='ja'] {
-  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP',
-    sans-serif;
+  font-family:
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', sans-serif;
 }
 
 rt {
+  user-select: none; // copied Japanese comes out without the furigana
   font-size: 0.45em;
   font-weight: 500;
   color: #8f9bad;
@@ -99,6 +100,7 @@ rt {
 }
 
 .phrase-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -109,6 +111,7 @@ rt {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   cursor: pointer;
+  user-select: text;
   transition: border-color 0.15s ease;
 
   &:hover,
@@ -117,7 +120,24 @@ rt {
   }
 }
 
+.card-no {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  color: #6f7b8d;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.show-card .card-no {
+  top: 16px;
+  right: 20px;
+  font-size: 1rem;
+}
+
 .ja {
+  padding-right: 28px; // room for the card number
   color: #f2f5f8;
   font-size: 1.75rem;
   font-weight: 700;
@@ -162,6 +182,7 @@ rt {
 }
 
 .show-card {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -225,12 +246,19 @@ rt {
   }
 
   .phrase-card {
-    padding: 12px;
+    padding: 22px 12px 12px; // top strip holds the card number
+
+    .card-no {
+      top: 6px;
+      right: 10px;
+      font-size: 0.7rem;
+    }
     gap: 4px;
     border-radius: 12px;
   }
 
   .ja {
+    padding-right: 0; // the number fits in the line-height gap above the glyphs
     font-size: 1.3rem;
   }
 

@@ -8,23 +8,28 @@ import { FuriganaPipe, plainJapanese } from './furigana';
 
 export const ALL_GROUPS = 'all';
 
-/** Groups whose phrases match the filter, dropping empty groups. Case-insensitive over en, romaji and ja. */
+/**
+ * Groups whose phrases match the filter, dropping empty groups. A number query ("12" or "#12") finds
+ * that card; otherwise case-insensitive over en, romaji and ja.
+ */
 export function filterGroups(
   groups: PhraseCardGroup[],
   groupId: string,
   query: string,
 ): PhraseCardGroup[] {
   const q = query.trim().toLowerCase();
+  const no = /^#?\d+$/.test(q) ? Number(q.replace('#', '')) : null;
   return groups
     .filter((g) => groupId === ALL_GROUPS || g.id === groupId)
     .map((g) => ({
       ...g,
       phrases: q
-        ? g.phrases.filter(
-            (p) =>
-              p.en.toLowerCase().includes(q) ||
-              p.romaji.toLowerCase().includes(q) ||
-              plainJapanese(p.ja).includes(q),
+        ? g.phrases.filter((p) =>
+            no !== null
+              ? p.no === no
+              : p.en.toLowerCase().includes(q) ||
+                p.romaji.toLowerCase().includes(q) ||
+                plainJapanese(p.ja).includes(q),
           )
         : g.phrases,
     }))
@@ -60,6 +65,12 @@ export class JapanesePhraseCards {
 
   show(phrase: PhraseCard): void {
     this.shownIndex.set(this.visiblePhrases().indexOf(phrase));
+  }
+
+  /** Runs a tap action, unless the tap ended a text selection (so text stays copyable). */
+  unlessSelecting<A extends unknown[]>(action: (...args: A) => void, ...args: A): void {
+    if (window.getSelection()?.toString()) return;
+    action.apply(this, args);
   }
 
   close(): void {

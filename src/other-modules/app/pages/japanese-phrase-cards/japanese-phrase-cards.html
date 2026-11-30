@@ -13,7 +13,7 @@
     <input
       type="search"
       class="search"
-      placeholder="Search phrases (bathroom, card, allergy…)"
+      placeholder="Search phrases or card # (bathroom, allergy, 12…)"
       aria-label="Search phrases"
       [value]="query()"
       (input)="setQuery($any($event.target).value)"
@@ -47,7 +47,15 @@
       <h2>{{ group.title }}</h2>
       <div class="card-grid">
         @for (phrase of group.phrases; track phrase.ja) {
-          <button type="button" class="phrase-card" (click)="show(phrase)">
+          <div
+            class="phrase-card"
+            role="button"
+            tabindex="0"
+            (click)="unlessSelecting(show, phrase)"
+            (keydown.enter)="show(phrase)"
+            (keydown.space)="$event.preventDefault(); show(phrase)"
+          >
+            <span class="card-no">#{{ phrase.no }}</span>
             <span class="ja" lang="ja"
               ><ng-container
                 *ngTemplateOutlet="furigana; context: { $implicit: phrase.ja }"
@@ -58,7 +66,7 @@
             @if (phrase.note) {
               <span class="note">{{ phrase.note }}</span>
             }
-          </button>
+          </div>
         }
       </div>
     </section>
@@ -69,13 +77,16 @@
 
 @if (shown(); as phrase) {
   <div class="show-overlay" role="dialog" aria-modal="true" [attr.aria-label]="phrase.en">
-    <button type="button" class="show-card" (click)="close()" aria-label="Close">
+    <div class="show-card" (click)="unlessSelecting(close)">
+      <span class="card-no">#{{ phrase.no }}</span>
       <span class="show-ja" lang="ja"
-        ><ng-container *ngTemplateOutlet="furigana; context: { $implicit: phrase.ja }"></ng-container
+        ><ng-container
+          *ngTemplateOutlet="furigana; context: { $implicit: phrase.ja }"
+        ></ng-container
       ></span>
       <span class="show-en">{{ phrase.en }}</span>
       <span class="show-romaji">{{ phrase.romaji }}</span>
-    </button>
+    </div>
     <div class="show-nav">
       <button type="button" (click)="step(-1)" aria-label="Previous phrase">‹ Prev</button>
       <button type="button" (click)="close()">Close</button>
@@ -88,7 +99,9 @@
 <ng-template #furigana let-ja>
   @for (seg of ja | furigana; track $index) {
     @if (seg.reading) {
-      <ruby>{{ seg.text }}<rt>{{ seg.reading }}</rt></ruby>
+      <ruby
+        >{{ seg.text }}<rt>{{ seg.reading }}</rt></ruby
+      >
     } @else {
       <span>{{ seg.text }}</span>
     }

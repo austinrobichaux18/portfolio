@@ -967,12 +967,12 @@ export const projects: Project[] = [
             {
                 title: 'Show Mode Over Filtered Results',
                 description:
-                    'Search and the situation filter feed one computed list of visible phrases; show mode stores an index into that list, so previous/next wrap through exactly what is on screen, and keyboard arrows and Escape work on desktop.'
+                    'Search and the situation filter feed one computed list of visible phrases; show mode stores an index into that list, so previous/next wrap through exactly what is on screen, and keyboard arrows and Escape work on desktop. Every card carries a permanent number stored in the data (a spec enforces uniqueness), and a numeric query like "12" or "#12" jumps straight to that card. Cards are role="button" elements rather than <button>s so their text stays selectable on phones, and a tap that ends a text selection does not open show mode.'
             },
             {
                 title: 'Readable Japanese at a Distance',
                 description:
-                    'Japanese text is tagged lang="ja" with a Japanese font stack so browsers pick Japanese rather than Chinese glyph forms, and show-mode text scales with the viewport via clamp(). Every kanji carries furigana: the data marks readings inline as {漢字|かんじ}, a pipe parses them into <ruby> segments, search runs on the stripped text, and a spec fails if any kanji is left without a reading.'
+                    'Japanese text is tagged lang="ja" with a Japanese font stack so browsers pick Japanese rather than Chinese glyph forms, and show-mode text scales with the viewport via clamp(). Every kanji carries furigana: the data marks readings inline as {漢字|かんじ}, a pipe parses them into <ruby> segments, search runs on the stripped text, and a spec fails if any kanji is left without a reading. Readings are user-select: none, so copying a phrase yields clean Japanese.'
             }
         ],
 

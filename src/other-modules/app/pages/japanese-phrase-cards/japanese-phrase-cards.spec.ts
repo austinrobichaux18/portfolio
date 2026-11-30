@@ -21,6 +21,12 @@ describe('PHRASE_CARD_GROUPS data', () => {
     }
   });
 
+  it('gives every phrase a unique card number', () => {
+    const nos = PHRASE_CARD_GROUPS.flatMap((g) => g.phrases.map((p) => p.no));
+    expect(nos.every((n) => Number.isInteger(n) && n > 0)).toBe(true);
+    expect(new Set(nos).size).toBe(nos.length);
+  });
+
   it('gives every kanji a furigana reading', () => {
     for (const g of PHRASE_CARD_GROUPS) {
       for (const p of g.phrases) {
@@ -64,6 +70,15 @@ describe('filterGroups', () => {
     expect(filterGroups(PHRASE_CARD_GROUPS, ALL_GROUPS, '観光客').length).toBe(1);
   });
 
+  it('finds a card by number, with or without #', () => {
+    const target = PHRASE_CARD_GROUPS[1].phrases[0];
+    for (const q of [String(target.no), `#${target.no}`]) {
+      expect(filterGroups(PHRASE_CARD_GROUPS, ALL_GROUPS, q).flatMap((g) => g.phrases)).toEqual([
+        target,
+      ]);
+    }
+  });
+
   it('limits to one group and drops empty groups', () => {
     expect(filterGroups(PHRASE_CARD_GROUPS, 'hotel', '').map((g) => g.id)).toEqual(['hotel']);
     expect(filterGroups(PHRASE_CARD_GROUPS, 'hotel', 'bathroom')).toEqual([]);
@@ -95,8 +110,18 @@ describe('JapanesePhraseCards', () => {
     expect(english?.querySelector('rt')?.textContent).toBe('えいご');
   });
 
+  it('does not open show mode when the tap ends a text selection', async () => {
+    const spy = vi.spyOn(window, 'getSelection').mockReturnValue({
+      toString: () => 'トイレ',
+    } as Selection);
+    el.querySelector<HTMLElement>('.phrase-card')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('.show-overlay')).toBeNull();
+    spy.mockRestore();
+  });
+
   it('opens show mode on tap, steps with wrap-around, and closes on Escape', async () => {
-    el.querySelector<HTMLButtonElement>('.phrase-card')!.click();
+    el.querySelector<HTMLElement>('.phrase-card')!.click();
     await fixture.whenStable();
     expect(baseText(el.querySelector('.show-ja'))).toBe(
       plainJapanese(PHRASE_CARD_GROUPS[0].phrases[0].ja),
