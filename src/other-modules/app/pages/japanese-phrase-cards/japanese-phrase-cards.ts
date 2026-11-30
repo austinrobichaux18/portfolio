@@ -1,0 +1,81 @@
+/** Japanese Travel Phrase Cards: searchable, filterable phrase cards with a full-screen "show" mode to hold up to a local. */
+import { Component, HostListener, computed, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PHRASE_CARD_GROUPS } from '../../core/data/japanese-phrase-cards';
+import { PhraseCard, PhraseCardGroup } from '../../core/models/PhraseCard';
+
+export const ALL_GROUPS = 'all';
+
+/** Groups whose phrases match the filter, dropping empty groups. Case-insensitive over en, romaji and ja. */
+export function filterGroups(
+  groups: PhraseCardGroup[],
+  groupId: string,
+  query: string,
+): PhraseCardGroup[] {
+  const q = query.trim().toLowerCase();
+  return groups
+    .filter((g) => groupId === ALL_GROUPS || g.id === groupId)
+    .map((g) => ({
+      ...g,
+      phrases: q
+        ? g.phrases.filter(
+            (p) =>
+              p.en.toLowerCase().includes(q) ||
+              p.romaji.toLowerCase().includes(q) ||
+              p.ja.includes(q),
+          )
+        : g.phrases,
+    }))
+    .filter((g) => g.phrases.length > 0);
+}
+
+@Component({
+  selector: 'app-japanese-phrase-cards',
+  imports: [RouterLink],
+  templateUrl: './japanese-phrase-cards.html',
+  styleUrl: './japanese-phrase-cards.scss',
+})
+export class JapanesePhraseCards {
+  readonly groups = PHRASE_CARD_GROUPS;
+  readonly allGroups = ALL_GROUPS;
+
+  readonly groupId = signal<string>(ALL_GROUPS);
+  readonly query = signal('');
+  readonly visibleGroups = computed(() => filterGroups(this.groups, this.groupId(), this.query()));
+  /** Visible phrases in display order, so show mode can step through them. */
+  readonly visiblePhrases = computed(() => this.visibleGroups().flatMap((g) => g.phrases));
+
+  /** Index into visiblePhrases of the card being shown full-screen, or null. */
+  readonly shownIndex = signal<number | null>(null);
+  readonly shown = computed<PhraseCard | null>(() => {
+    const i = this.shownIndex();
+    return i === null ? null : (this.visiblePhrases()[i] ?? null);
+  });
+
+  setQuery(value: string): void {
+    this.query.set(value);
+  }
+
+  show(phrase: PhraseCard): void {
+    this.shownIndex.set(this.visiblePhrases().indexOf(phrase));
+  }
+
+  close(): void {
+    this.shownIndex.set(null);
+  }
+
+  step(delta: number): void {
+    const i = this.shownIndex();
+    if (i === null) return;
+    const n = this.visiblePhrases().length;
+    this.shownIndex.set((i + delta + n) % n);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKey(event: KeyboardEvent): void {
+    if (this.shownIndex() === null) return;
+    if (event.key === 'Escape') this.close();
+    else if (event.key === 'ArrowRight') this.step(1);
+    else if (event.key === 'ArrowLeft') this.step(-1);
+  }
+}

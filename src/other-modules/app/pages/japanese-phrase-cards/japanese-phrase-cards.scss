@@ -1,0 +1,229 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #8f9bad;
+  font-size: 0.85rem;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: #49c6ff;
+  }
+}
+
+.page-header {
+  margin-bottom: 20px;
+
+  p {
+    color: #8f9bad;
+    max-width: 640px;
+  }
+}
+
+h1 {
+  font-size: 3rem;
+}
+
+[lang='ja'] {
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP',
+    sans-serif;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.search {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(23, 31, 43, 0.85);
+  color: #d6dde6;
+  font-size: 1rem;
+
+  &:focus-visible {
+    border-color: #49c6ff;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #aeb8c6;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &.active {
+    border-color: rgba(73, 198, 255, 0.6);
+    background: rgba(73, 198, 255, 0.14);
+    color: #49c6ff;
+  }
+}
+
+.group {
+  margin-bottom: 28px;
+
+  h2 {
+    margin: 0 0 12px;
+    color: #d6dde6;
+    font-size: 1.15rem;
+  }
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.phrase-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  text-align: left;
+  font: inherit;
+  background: rgba(23, 31, 43, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(73, 198, 255, 0.5);
+  }
+}
+
+.ja {
+  color: #f2f5f8;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.romaji {
+  color: #8f9bad;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.en {
+  color: #49c6ff;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.note {
+  margin-top: 4px;
+  padding-left: 10px;
+  border-left: 3px solid #ff9f43;
+  color: #aeb8c6;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.empty {
+  color: #8f9bad;
+}
+
+/* Full-screen show mode: dark-on-white for reading in daylight at arm's length. */
+.show-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(8, 12, 18, 0.92);
+}
+
+.show-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  font: inherit;
+  text-align: center;
+  background: #ffffff;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  overflow-y: auto;
+}
+
+.show-ja {
+  color: #111111;
+  font-size: clamp(2.4rem, 11vw, 5rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.show-en {
+  color: #444c56;
+  font-size: clamp(1.1rem, 4.5vw, 1.6rem);
+  font-weight: 600;
+}
+
+.show-romaji {
+  color: #8a929c;
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+.show-nav {
+  display: flex;
+  gap: 10px;
+
+  button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    color: #d6dde6;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 560px) {
+  h1 {
+    font-size: 2.2rem;
+  }
+
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ja {
+    font-size: 1.9rem;
+  }
+}

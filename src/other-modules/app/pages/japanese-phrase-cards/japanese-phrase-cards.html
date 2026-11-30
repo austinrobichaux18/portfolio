@@ -1,0 +1,79 @@
+<section class="page-container phrase-cards-page">
+  <a routerLink="/other-modules" class="back-link">← Back to Other Modules</a>
+
+  <header class="page-header">
+    <h1>Japanese Travel Phrase Cards</h1>
+    <p>
+      Polite phrases for getting around Japan. Tap a card to show it full screen: they read the
+      Japanese, you read the English.
+    </p>
+  </header>
+
+  <div class="controls">
+    <input
+      type="search"
+      class="search"
+      placeholder="Search phrases (bathroom, card, allergy…)"
+      aria-label="Search phrases"
+      [value]="query()"
+      (input)="setQuery($any($event.target).value)"
+    />
+    <div class="chips" role="group" aria-label="Situation">
+      <button
+        type="button"
+        class="chip"
+        [class.active]="groupId() === allGroups"
+        [attr.aria-pressed]="groupId() === allGroups"
+        (click)="groupId.set(allGroups)"
+      >
+        All
+      </button>
+      @for (group of groups; track group.id) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="groupId() === group.id"
+          [attr.aria-pressed]="groupId() === group.id"
+          (click)="groupId.set(group.id)"
+        >
+          {{ group.title }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @for (group of visibleGroups(); track group.id) {
+    <section class="group">
+      <h2>{{ group.title }}</h2>
+      <div class="card-grid">
+        @for (phrase of group.phrases; track phrase.ja) {
+          <button type="button" class="phrase-card" (click)="show(phrase)">
+            <span class="ja" lang="ja">{{ phrase.ja }}</span>
+            <span class="romaji">{{ phrase.romaji }}</span>
+            <span class="en">{{ phrase.en }}</span>
+            @if (phrase.note) {
+              <span class="note">{{ phrase.note }}</span>
+            }
+          </button>
+        }
+      </div>
+    </section>
+  } @empty {
+    <p class="empty">No phrases match “{{ query() }}”.</p>
+  }
+</section>
+
+@if (shown(); as phrase) {
+  <div class="show-overlay" role="dialog" aria-modal="true" [attr.aria-label]="phrase.en">
+    <button type="button" class="show-card" (click)="close()" aria-label="Close">
+      <span class="show-ja" lang="ja">{{ phrase.ja }}</span>
+      <span class="show-en">{{ phrase.en }}</span>
+      <span class="show-romaji">{{ phrase.romaji }}</span>
+    </button>
+    <div class="show-nav">
+      <button type="button" (click)="step(-1)" aria-label="Previous phrase">‹ Prev</button>
+      <button type="button" (click)="close()">Close</button>
+      <button type="button" (click)="step(1)" aria-label="Next phrase">Next ›</button>
+    </div>
+  </div>
+}

@@ -937,6 +937,67 @@ export const projects: Project[] = [
     },
 
     {
+        id: 'japanese-phrase-cards',
+
+        title: 'Japanese Travel Phrase Cards',
+
+        description:
+            'Mobile-first phrase cards for travelers in Japan, rendered from a typed phrase data file, with search, situation filters, and a full-screen show mode built to be held up so a local reads the Japanese while the traveler reads the English.',
+
+        tags: [
+            'Angular',
+            'TypeScript',
+            'Signals'
+        ],
+
+        result:
+            'A self-contained tool in this site\'s "Other Modules" section.',
+
+        link: '/projects/japanese-phrase-cards',
+
+        overview: [
+            'Collects the polite phrases a tourist actually needs (asking for the bathroom, prices, recommendations, allergies, trains, hotels and emergencies), each with Japanese, romaji and English, grouped by situation.',
+            'Tapping a card opens it full screen in large dark-on-white text so it can be shown to someone at arm\'s length, with previous/next buttons to move through the current results.'
+        ],
+
+        myRole:
+            'Researched and wrote the phrase set, designed the card model, and built the page.',
+
+        technicalChallenges: [
+            {
+                title: 'Show Mode Over Filtered Results',
+                description:
+                    'Search and the situation filter feed one computed list of visible phrases; show mode stores an index into that list, so previous/next wrap through exactly what is on screen, and keyboard arrows and Escape work on desktop.'
+            },
+            {
+                title: 'Readable Japanese at a Distance',
+                description:
+                    'Japanese text is tagged lang="ja" with a Japanese font stack so browsers pick Japanese rather than Chinese glyph forms, and show-mode text scales with the viewport via clamp().'
+            }
+        ],
+
+        architecture: [
+            'Static phrase data (core/data)',
+            'Standalone component with Angular signals',
+            'Pure filter function with unit tests'
+        ],
+
+        deepDive: [
+            {
+                title: 'Pure, Tested Filtering',
+                description:
+                    'The filter is an exported pure function matching English, romaji or Japanese case-insensitively and dropping empty groups, so it is tested without rendering the page; a data spec guards against duplicate or blank cards.'
+            }
+        ],
+
+        links: {
+            demo: 'https://austinrobichaux.com/other-modules/japanese-phrase-cards',
+            github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/japanese-phrase-cards'
+        }
+
+    },
+
+    {
         id: 'japanese-how-to-start',
 
         title: 'Japanese: How to Start',

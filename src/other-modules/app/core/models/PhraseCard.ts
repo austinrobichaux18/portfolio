@@ -1,0 +1,16 @@
+/** One Japanese travel phrase card: Japanese for the local to read, English for the traveler. */
+export interface PhraseCard {
+  /** Japanese as a native speaker would write it (kanji + kana). */
+  ja: string;
+  /** Hepburn romaji so the traveler can try saying it. */
+  romaji: string;
+  en: string;
+  /** Short tip for the traveler, e.g. when to use it or what to point at. */
+  note?: string;
+}
+
+export interface PhraseCardGroup {
+  id: string;
+  title: string;
+  phrases: PhraseCard[];
+}

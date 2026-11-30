@@ -26,6 +26,14 @@ export const routes: Routes = [
     title: 'Japanese: How to Start | Austin Robichaux',
   },
   {
+    path: 'japanese-phrase-cards',
+    loadComponent: () =>
+      import('./pages/japanese-phrase-cards/japanese-phrase-cards').then(
+        (m) => m.JapanesePhraseCards,
+      ),
+    title: 'Japanese Travel Phrase Cards | Austin Robichaux',
+  },
+  {
     path: 'kana',
     loadComponent: () => import('./pages/kana/kana').then((m) => m.Kana),
     title: 'Japanese Kana | Austin Robichaux',

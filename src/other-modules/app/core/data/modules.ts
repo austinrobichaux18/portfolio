@@ -11,6 +11,15 @@ export const modules: Module[] = [
     group: 'Japanese',
   },
   {
+    id: 'japanese-phrase-cards',
+    title: 'Japanese Travel Phrase Cards',
+    description:
+      'Big, tap-to-show phrase cards for a trip to Japan: where is the bathroom, how much is this, what do you recommend, allergies, trains and emergencies. They read the Japanese, you read the English.',
+    route: 'japanese-phrase-cards',
+    lastUpdated: '2026-11-30',
+    group: 'Japanese',
+  },
+  {
     id: 'kana',
     title: 'Japanese Kana',
     description:
