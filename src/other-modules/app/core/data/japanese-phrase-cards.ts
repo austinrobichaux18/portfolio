@@ -41,11 +41,6 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: '{英語|えいご}を{話|はな}せますか？',
         romaji: 'eigo o hanasemasu ka?',
         en: 'Do you speak English?',
-        answers: [
-          { ja: '{話|はな}せます', en: 'Yes' },
-          { ja: '{少|すこ}しだけ', en: 'A little' },
-          { ja: '{話|はな}せません', en: 'No' },
-        ],
       },
       {
         no: 10,
@@ -59,11 +54,6 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         romaji: 'shashin o tottemo ii desu ka?',
         en: 'May I take a photo?',
         note: 'Ask before photographing people, shops and some temple interiors.',
-        answers: [
-          { ja: 'どうぞ', en: 'Go ahead' },
-          { ja: '{撮影|さつえい}{禁止|きんし}です', en: 'No photos here' },
-          { ja: 'フラッシュはだめです', en: 'No flash' },
-        ],
       },
       {
         no: 12,
@@ -249,10 +239,6 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: '{歩|ある}いて{行|い}けますか？',
         romaji: 'aruite ikemasu ka?',
         en: 'Can I walk there?',
-        answers: [
-          { ja: '{歩|ある}けます', en: 'Yes, walkable' },
-          { ja: '{遠|とお}いです', en: 'Too far to walk' },
-        ],
       },
       {
         no: 37,
@@ -289,22 +275,12 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         romaji: 'futari desu',
         en: 'Two people, please',
         note: 'Or hold up fingers. 1 hitori, 2 futari, 3 sannin, 4 yonin.',
-        answers: [
-          { ja: 'こちらへどうぞ', en: 'This way, please' },
-          { ja: '{少々|しょうしょう}お{待|ま}ちください', en: 'Please wait a moment' },
-          { ja: '{満席|まんせき}です', en: 'Sorry, we are full' },
-        ],
       },
       {
         no: 41,
         ja: '{予約|よやく}していません',
         romaji: 'yoyaku shite imasen',
         en: "We don't have a reservation",
-        answers: [
-          { ja: 'こちらへどうぞ', en: 'No problem, this way' },
-          { ja: '{少々|しょうしょう}お{待|ま}ちください', en: 'Please wait a moment' },
-          { ja: '{満席|まんせき}です', en: 'Sorry, we are full' },
-        ],
       },
       {
         no: 42,
@@ -322,11 +298,6 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: '{英語|えいご}のメニューはありますか？',
         romaji: 'eigo no menyuu wa arimasu ka?',
         en: 'Do you have an English menu?',
-        answers: [
-          { ja: 'あります', en: 'Yes' },
-          { ja: '{写真|しゃしん}のメニューがあります', en: 'Picture menu only' },
-          { ja: 'ありません', en: 'No' },
-        ],
       },
       {
         no: 44,
@@ -354,20 +325,12 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: '{別々|べつべつ}に{払|はら}えますか？',
         romaji: 'betsubetsu ni haraemasu ka?',
         en: 'Can we pay separately?',
-        answers: [
-          { ja: 'できます', en: 'Yes' },
-          { ja: 'ご{一緒|いっしょ}のみです', en: 'One bill only' },
-        ],
       },
       {
         no: 50,
         ja: '{持|も}ち{帰|かえ}りできますか？',
         romaji: 'mochikaeri dekimasu ka?',
         en: 'Can I get this to go?',
-        answers: [
-          { ja: 'できます', en: 'Yes' },
-          { ja: '{店内|てんない}のみです', en: 'Eat-in only' },
-        ],
       },
       {
         no: 51,
@@ -521,20 +484,12 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: '{試着|しちゃく}してもいいですか？',
         romaji: 'shichaku shite mo ii desu ka?',
         en: 'May I try this on?',
-        answers: [
-          { ja: 'どうぞ', en: 'Go ahead' },
-          { ja: '{試着|しちゃく}はできません', en: 'No trying on' },
-        ],
       },
       {
         no: 74,
         ja: '{他|ほか}のサイズはありますか？',
         romaji: 'hoka no saizu wa arimasu ka?',
         en: 'Do you have another size?',
-        answers: [
-          { ja: 'あります', en: 'Yes' },
-          { ja: 'これだけです', en: 'Only this one' },
-        ],
       },
       { no: 75, ja: 'これにします', romaji: 'kore ni shimasu', en: "I'll take this one" },
       { no: 76, ja: '{袋|ふくろ}をください', romaji: 'fukuro o kudasai', en: 'A bag, please' },
@@ -635,10 +590,6 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: '{荷物|にもつ}を{預|あず}かっていただけますか？',
         romaji: 'nimotsu o azukatte itadakemasu ka?',
         en: 'Could you hold my luggage?',
-        answers: [
-          { ja: 'はい、お{預|あず}かりします', en: 'Yes' },
-          { ja: 'できません', en: 'No' },
-        ],
       },
       {
         no: 90,
@@ -735,11 +686,6 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: '{英語|えいご}が{話|はな}せるお{医者|いしゃ}さんはいますか？',
         romaji: 'eigo ga hanaseru oishasan wa imasu ka?',
         en: 'Is there a doctor who speaks English?',
-        answers: [
-          { ja: 'います', en: 'Yes' },
-          { ja: 'いません', en: 'No' },
-          { ja: '{分|わ}かりません', en: 'Not sure' },
-        ],
       },
       {
         no: 100,
