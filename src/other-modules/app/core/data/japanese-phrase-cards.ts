@@ -63,10 +63,15 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
       },
       {
         no: 109,
-        ja: '{現金|げんきん}だけですか？カードも{使|つか}えますか？',
-        romaji: 'genkin dake desu ka? kaado mo tsukaemasu ka?',
-        en: 'Cash only, or can I pay by card?',
-        note: 'Listen for "genkin nomi" (cash only) or "tsukaemasu" (cards OK). Ask before you order.',
+        ja: 'カードは{使|つか}えますか？',
+        romaji: 'kaado wa tsukaemasu ka?',
+        en: 'Can I pay by card?',
+        note: 'Many small shops and restaurants are still cash only. Ask before you order, and carry yen.',
+        answers: [
+          { ja: '{現金|げんきん}のみ', en: 'Cash only' },
+          { ja: 'カードOK', en: 'Card OK' },
+          { ja: '{交通系|こうつうけい}IC OK', en: 'IC card (Suica) OK' },
+        ],
       },
     ],
   },
@@ -228,12 +233,21 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: '{歩|ある}いて{行|い}けますか？',
         romaji: 'aruite ikemasu ka?',
         en: 'Can I walk there?',
+        answers: [
+          { ja: '{歩|ある}けます', en: 'Yes, walkable' },
+          { ja: '{遠|とお}いです', en: 'Too far to walk' },
+        ],
       },
       {
         no: 37,
         ja: 'どのくらいかかりますか？',
         romaji: 'dono kurai kakarimasu ka?',
         en: 'How long does it take?',
+        answers: [
+          { ja: '5{分|ふん}くらい', en: 'About 5 min' },
+          { ja: '15{分|ふん}くらい', en: 'About 15 min' },
+          { ja: '30{分|ぷん}{以上|いじょう}', en: '30 min or more' },
+        ],
       },
       {
         no: 38,
@@ -271,6 +285,11 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: '{待|ま}ち{時間|じかん}はどのくらいですか？',
         romaji: 'machi jikan wa dono kurai desu ka?',
         en: 'How long is the wait?',
+        answers: [
+          { ja: '5{分|ふん}くらい', en: 'About 5 min' },
+          { ja: '15{分|ふん}くらい', en: 'About 15 min' },
+          { ja: '30{分|ぷん}{以上|いじょう}', en: '30 min or more' },
+        ],
       },
       {
         no: 43,
@@ -378,6 +397,11 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: 'これに{肉|にく}は{入|はい}っていますか？',
         romaji: 'kore ni niku wa haitte imasu ka?',
         en: 'Is there meat in this?',
+        answers: [
+          { ja: '{肉|にく}が{入|はい}っています', en: 'Has meat' },
+          { ja: '{魚|さかな}のだしが{入|はい}っています', en: 'No meat, but fish stock (dashi)' },
+          { ja: '{肉|にく}も{魚|さかな}も{入|はい}っていません', en: 'No meat or fish' },
+        ],
       },
       {
         no: 61,
@@ -412,10 +436,14 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
       },
       {
         no: 106,
-        ja: 'これはどのくらい{辛|から}いですか？（あまり・{少|すこ}し・{普通|ふつう}・とても）',
-        romaji: 'kore wa dono kurai karai desu ka? (amari / sukoshi / futsuu / totemo)',
-        en: 'How spicy is this? (not really / a little / medium / very)',
-        note: 'The choices let them point or answer in one word. Futsuu is "normal", their word for medium.',
+        ja: 'これはどのくらい{辛|から}いですか？',
+        romaji: 'kore wa dono kurai karai desu ka?',
+        en: 'How spicy is this?',
+        answers: [
+          { ja: '{辛|から}くない', en: 'Not spicy' },
+          { ja: '{少|すこ}し{辛|から}い', en: 'A little spicy' },
+          { ja: 'とても{辛|から}い', en: 'Very spicy' },
+        ],
       },
     ],
   },
@@ -435,19 +463,6 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         ja: '{金額|きんがく}を{見|み}せていただけますか？',
         romaji: 'kingaku o misete itadakemasu ka?',
         en: 'Could you show me the price (on a calculator or screen)?',
-      },
-      {
-        no: 69,
-        ja: 'カードは{使|つか}えますか？',
-        romaji: 'kaado wa tsukaemasu ka?',
-        en: 'Can I pay by card?',
-      },
-      {
-        no: 70,
-        ja: '{現金|げんきん}のみですか？',
-        romaji: 'genkin nomi desu ka?',
-        en: 'Is it cash only?',
-        note: 'Many small shops and restaurants are still cash only. Carry yen.',
       },
       {
         no: 71,

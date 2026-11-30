@@ -9,6 +9,14 @@ export interface PhraseCard {
   en: string;
   /** Short tip for the traveler, e.g. when to use it or what to point at. */
   note?: string;
+  /** The 2-3 common replies, shown big in show mode so the local can point at one. Only for questions whose answer isn't just yes/no. */
+  answers?: PhraseAnswer[];
+}
+
+/** A reply the local can point at: Japanese for them, English for the traveler. */
+export interface PhraseAnswer {
+  ja: string;
+  en: string;
 }
 
 export interface PhraseCardGroup {

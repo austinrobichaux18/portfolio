@@ -38,6 +38,21 @@ describe('PHRASE_CARD_GROUPS data', () => {
     }
   });
 
+  it('gives answers 2-3 replies, each with Japanese, English and furigana', () => {
+    const withAnswers = PHRASE_CARD_GROUPS.flatMap((g) => g.phrases).filter((p) => p.answers);
+    expect(withAnswers.length).toBeGreaterThan(0);
+    for (const p of withAnswers) {
+      expect(p.answers!.length, p.en).toBeGreaterThanOrEqual(2);
+      expect(p.answers!.length, p.en).toBeLessThanOrEqual(3);
+      for (const a of p.answers!) {
+        expect(a.en.trim()).not.toBe('');
+        for (const seg of parseFurigana(a.ja)) {
+          if (!seg.reading) expect(seg.text, a.ja).not.toMatch(/[\p{Script=Han}々]/u);
+        }
+      }
+    }
+  });
+
   it('every phrase has Japanese, romaji and English', () => {
     for (const g of PHRASE_CARD_GROUPS) {
       for (const p of g.phrases) {
@@ -135,6 +150,23 @@ describe('JapanesePhraseCards', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await fixture.whenStable();
     expect(el.querySelector('.show-overlay')).toBeNull();
+  });
+
+  it('shows pointable answers in show mode; tapping one highlights it without closing', async () => {
+    const card = PHRASE_CARD_GROUPS.flatMap((g) => g.phrases).find((p) => p.no === 109)!;
+    fixture.componentInstance.show(card);
+    await fixture.whenStable();
+    const answers = el.querySelectorAll<HTMLElement>('.show-answer');
+    expect(answers.length).toBe(card.answers!.length);
+
+    answers[1].click();
+    await fixture.whenStable();
+    expect(el.querySelector('.show-overlay')).not.toBeNull();
+    expect(answers[1].classList).toContain('picked');
+
+    fixture.componentInstance.step(1);
+    await fixture.whenStable();
+    expect(fixture.componentInstance.pickedAnswer()).toBeNull();
   });
 
   it('converts the yen panel to the chosen currency', async () => {

@@ -61,6 +61,8 @@ export function filterGroups(
 })
 export class JapanesePhraseCards {
   readonly groups = PHRASE_CARD_GROUPS;
+  /** Shown above a question's answers in show mode: "Please point to your answer". */
+  readonly pointPrompt = '{答|こた}えを{指|ゆび}さしてください';
   readonly allGroups = ALL_GROUPS;
 
   readonly currencies = HOME_CURRENCIES;
@@ -118,8 +120,21 @@ export class JapanesePhraseCards {
     this.query.set(value);
   }
 
+  /** Index of the answer the local tapped in show mode, highlighted so the traveler can see it. */
+  readonly pickedAnswer = signal<number | null>(null);
+
   show(phrase: PhraseCard): void {
+    this.pickedAnswer.set(null);
     this.shownIndex.set(this.visiblePhrases().indexOf(phrase));
+  }
+
+  /** The English answers on one line, for the small list card. */
+  answerList(phrase: PhraseCard): string {
+    return (phrase.answers ?? []).map((a) => a.en).join(' / ');
+  }
+
+  pickAnswer(i: number): void {
+    this.pickedAnswer.set(this.pickedAnswer() === i ? null : i);
   }
 
   /** Runs a tap action, unless the tap ended a text selection (so text stays copyable). */
@@ -136,6 +151,7 @@ export class JapanesePhraseCards {
     const i = this.shownIndex();
     if (i === null) return;
     const n = this.visiblePhrases().length;
+    this.pickedAnswer.set(null);
     this.shownIndex.set((i + delta + n) % n);
   }
 

@@ -365,6 +365,60 @@ rt {
   font-style: italic;
 }
 
+/* Pointable answers: big tiles the local taps or points at; a tap highlights it for the traveler. */
+.show-answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  cursor: default;
+}
+
+.show-answers-label {
+  width: 100%;
+  color: #8f9bad;
+  font-size: 0.95rem;
+}
+
+.show-answer {
+  flex: 1 1 140px;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 159, 67, 0.45);
+  background: rgba(255, 159, 67, 0.08);
+  font: inherit;
+  cursor: pointer;
+
+  &.picked {
+    border-color: #ff9f43;
+    background: rgba(255, 159, 67, 0.3);
+  }
+}
+
+.show-answer-ja {
+  color: #f2f5f8;
+  font-size: clamp(1.3rem, 6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.show-answer-en {
+  color: #ffc88f;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.answers-hint {
+  color: #ffc88f;
+  font-size: 0.8rem;
+}
+
 .show-nav {
   display: flex;
   gap: 10px;
