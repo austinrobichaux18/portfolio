@@ -131,9 +131,10 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
       },
       {
         no: 21,
-        ja: 'この{辺|へん}でおすすめの{食|た}べ{物|もの}は{何|なん}ですか？',
-        romaji: 'kono hen de osusume no tabemono wa nan desu ka?',
-        en: 'What food do you recommend around here?',
+        ja: 'この{辺|へん}でよく{食|た}べに{行|い}くお{店|みせ}はありますか？',
+        romaji: 'kono hen de yoku tabe ni iku omise wa arimasu ka?',
+        en: 'Where do you like to eat around here?',
+        note: 'Asks where they go themselves, which gets you local places rather than the tourist list.',
       },
       {
         no: 110,
@@ -162,9 +163,9 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
       },
       {
         no: 25,
-        ja: 'この{辺|へん}でおすすめの{観光|かんこう}スポットはどこですか？',
-        romaji: 'kono hen de osusume no kankou supotto wa doko desu ka?',
-        en: 'What places do you recommend visiting around here?',
+        ja: 'この{辺|へん}で{好|す}きな{場所|ばしょ}はどこですか？',
+        romaji: 'kono hen de suki na basho wa doko desu ka?',
+        en: 'What is your favorite place around here?',
       },
       {
         no: 26,
@@ -173,22 +174,16 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         en: "Is there somewhere tourists don't usually know about?",
       },
       {
+        no: 111,
+        ja: '{地元|じもと}の{人|ひと}は{休|やす}みの{日|ひ}に{何|なに}をしますか？',
+        romaji: 'jimoto no hito wa yasumi no hi ni nani o shimasu ka?',
+        en: 'What do people here do on their days off?',
+      },
+      {
         no: 27,
         ja: '{夜|よる}に{行|い}くならどこがおすすめですか？',
         romaji: 'yoru ni iku nara doko ga osusume desu ka?',
         en: 'Where do you recommend going at night?',
-      },
-      {
-        no: 28,
-        ja: 'お{土産|みやげ}は{何|なに}がおすすめですか？',
-        romaji: 'omiyage wa nani ga osusume desu ka?',
-        en: 'What souvenir do you recommend?',
-      },
-      {
-        no: 29,
-        ja: '{一番|いちばん}{人気|にんき}は{何|なん}ですか？',
-        romaji: 'ichiban ninki wa nan desu ka?',
-        en: "What's the most popular?",
       },
     ],
   },
@@ -453,7 +448,6 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
     id: 'shopping',
     title: 'Shopping & Money',
     phrases: [
-      { no: 66, ja: 'いくらですか？', romaji: 'ikura desu ka?', en: 'How much is it?' },
       {
         no: 67,
         ja: 'これはいくらですか？',
