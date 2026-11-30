@@ -13,6 +13,7 @@ describe('widestLine', () => {
     expect(widestLine('ホテル東京\n東京都新宿区')).toBe(6);
     expect(widestLine('ホテル東京 東京都新宿区西新宿1-2-3')).toBeCloseTo(9 + 5 * 0.6);
     expect(widestLine('')).toBe(1);
+    expect(widestLine('カードは{使|つか}えますか？')).toBe(10);
   });
 });
 import { PHRASE_CARD_GROUPS } from '../../core/data/japanese-phrase-cards';

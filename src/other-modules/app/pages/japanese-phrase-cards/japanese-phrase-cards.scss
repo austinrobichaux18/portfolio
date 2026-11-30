@@ -524,6 +524,60 @@ rt {
   }
 }
 
+// Phone landscape: height is the scarce side. Nav moves to a column on the right, and the Japanese
+// sizes to fit one line (up to 14 chars; longer phrases wrap at that width) and a share of the height,
+// so the English and answer tiles stay on screen.
+@media (orientation: landscape) and (max-height: 500px) {
+  .show-overlay {
+    flex-direction: row;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .show-card {
+    gap: 6px;
+    padding: 40px 20px 12px;
+  }
+
+  .show-ja,
+  .show-ja.own-text {
+    font-size: clamp(1.5rem, min(92cqi / min(var(--line-chars, 8), 14), 17vh), 4rem);
+    line-height: 1.7;
+  }
+
+  .show-en {
+    font-size: 1.15rem;
+  }
+
+  .show-romaji {
+    font-size: 0.95rem;
+  }
+
+  .show-answers {
+    gap: 6px 8px;
+  }
+
+  .show-answer {
+    flex-basis: 120px;
+    padding: 6px 8px;
+    gap: 0;
+  }
+
+  .show-answer-ja {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+
+  .show-nav {
+    flex-direction: column;
+    width: 96px;
+
+    button {
+      padding: 8px;
+    }
+  }
+}
+
 @media (max-width: 560px) {
   // One line per price on phones so the panel doesn't bury the cards; notes stay on desktop.
   .price-grid {

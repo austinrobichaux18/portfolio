@@ -47,10 +47,10 @@ export function myCard(text: string): PhraseCard {
   return { no: 0, ja: text, romaji: '', en: '' };
 }
 
-/** Widest line of a My Card in full-width characters (ASCII counts ~0.6), so show mode can size
- *  the text to fit and an address like 西新宿1-2-3 isn't split mid-number. */
+/** Widest line of a card in full-width characters (ASCII counts ~0.6, furigana markup ignored), so
+ *  show mode can size the text to fit: My Cards always, phrase cards in phone landscape. */
 export function widestLine(text: string): number {
-  const widths = text
+  const widths = plainJapanese(text)
     .split(/[\s　]+/)
     .map((line) => [...line].reduce((w, ch) => w + (ch.charCodeAt(0) < 0x80 ? 0.6 : 1), 0));
   return Math.max(1, ...widths);

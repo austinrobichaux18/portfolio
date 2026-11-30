@@ -193,7 +193,7 @@
         class="show-ja"
         lang="ja"
         [class.own-text]="!phrase.no"
-        [style.--line-chars]="phrase.no ? null : widestLine(phrase.ja)"
+        [style.--line-chars]="widestLine(phrase.ja)"
         ><ng-container
           *ngTemplateOutlet="furigana; context: { $implicit: phrase.ja }"
         ></ng-container
