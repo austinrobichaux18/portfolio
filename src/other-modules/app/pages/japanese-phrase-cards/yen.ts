@@ -21,3 +21,8 @@ export function formatMoney(amount: number, currency: HomeCurrency): string {
 export function formatYen(yen: number): string {
   return `¥${Math.round(yen).toLocaleString('en-US')}`;
 }
+
+/** Short yen label for round amounts: ¥500, ¥1k, ¥10k. */
+export function formatYenShort(yen: number): string {
+  return yen >= 1000 ? `¥${yen / 1000}k` : formatYen(yen);
+}

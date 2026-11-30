@@ -6,10 +6,10 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, HostListener, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PHRASE_CARD_GROUPS } from '../../core/data/japanese-phrase-cards';
-import { HOME_CURRENCIES, RATES_DATE, YEN_PRICES } from '../../core/data/yen-prices';
+import { HOME_CURRENCIES, RATES_DATE, ROUND_YEN, YEN_PRICES } from '../../core/data/yen-prices';
 import { PhraseCard, PhraseCardGroup } from '../../core/models/PhraseCard';
 import { FuriganaPipe, plainJapanese } from './furigana';
-import { formatMoney, formatYen, yenTo } from './yen';
+import { formatMoney, formatYen, formatYenShort, yenTo } from './yen';
 
 const CURRENCY_KEY = 'phrase-cards.currency';
 
@@ -65,8 +65,10 @@ export class JapanesePhraseCards {
 
   readonly currencies = HOME_CURRENCIES;
   readonly prices = YEN_PRICES;
+  readonly roundYen = ROUND_YEN;
   readonly ratesDate = RATES_DATE;
   readonly formatYen = formatYen;
+  readonly formatYenShort = formatYenShort;
 
   readonly currencyCode = signal(savedCurrency());
   readonly currency = computed(

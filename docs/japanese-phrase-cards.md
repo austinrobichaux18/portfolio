@@ -21,6 +21,7 @@ Cards you hold up to a local: they read the Japanese, you read the English. Not 
 - **Yen panel at the top of the page** (2026-11-30: "Add to top of this page yen to usd (and top 5 other currencies like euro probably) but also useful amounts... Use real data from common ish prices for things"). Currencies: USD (default), then EUR, GBP, CNY, AUD, CAD, the five most-traded after USD and JPY; the choice is remembered per browser. A yen converter plus typical prices, cheapest first, each with a source note.
   - Rates are ECB reference rates hardcoded with their date (`RATES_DATE`), not fetched live, so the page has no outside dependency. Refresh them from the ECB daily XML linked in `yen-prices.ts`.
   - Prices come from real 2026 sources (kanko-map.com Japan Travel Price Index, 2026 Tokyo budget guides). The izakaya dinner and business hotel figures are typical ranges, not from an itemized index.
+  - A strip of round amounts, ¥100 ¥500 ¥1k ¥5k ¥10k (the coins and notes you hold), each converted (2026-11-30: "also add a flat like 1k yen = xx"). Short "k" labels keep five across at 360px.
   - On phones the prices are one line each with the notes hidden, so the panel doesn't bury the cards; the desktop shows tiles with notes.
 
 ## Open ideas (not requested)

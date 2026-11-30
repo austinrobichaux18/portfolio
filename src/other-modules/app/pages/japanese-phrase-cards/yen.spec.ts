@@ -1,5 +1,5 @@
 import { HOME_CURRENCIES, YEN_PRICES } from '../../core/data/yen-prices';
-import { formatMoney, formatYen, yenTo } from './yen';
+import { formatMoney, formatYen, formatYenShort, yenTo } from './yen';
 
 const byCode = (code: string) => HOME_CURRENCIES.find((c) => c.code === code)!;
 
@@ -35,5 +35,9 @@ describe('formatting', () => {
 
   it('formats yen with separators', () => {
     expect(formatYen(14170)).toBe('¥14,170');
+  });
+
+  it('shortens round amounts to k', () => {
+    expect([500, 1000, 10000].map(formatYenShort)).toEqual(['¥500', '¥1k', '¥10k']);
   });
 });

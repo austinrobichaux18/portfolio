@@ -18,6 +18,9 @@ export const HOME_CURRENCIES: HomeCurrency[] = [
   { code: 'CAD', name: 'Canadian dollar', perEuro: 1.5608 },
 ];
 
+/** Round amounts for the quick-reference strip: the common coins and every banknote. */
+export const ROUND_YEN = [100, 500, 1000, 5000, 10000];
+
 /**
  * Typical 2026 prices, cheapest first. Sources: kanko-map.com Japan Travel Price Index (2026-11-20),
  * plus 2026 Tokyo budget guides for onigiri, vending drinks, metro fare, izakaya and hotels.

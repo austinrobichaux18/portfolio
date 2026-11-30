@@ -32,6 +32,15 @@
       }
     </div>
 
+    <ul class="round-yen" aria-label="Round amounts">
+      @for (yen of roundYen; track yen) {
+        <li>
+          <b>{{ formatYenShort(yen) }}</b
+          ><span>{{ inHome(yen) }}</span>
+        </li>
+      }
+    </ul>
+
     <label class="converter">
       <span class="converter-yen">
         ¥<input
