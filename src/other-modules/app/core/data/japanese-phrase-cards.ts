@@ -403,6 +403,13 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
         romaji: 'karai mono wa nigate desu',
         en: "I can't handle spicy food",
       },
+      {
+        no: 106,
+        ja: 'これはどのくらい{辛|から}いですか？（あまり・{少|すこ}し・{普通|ふつう}・とても）',
+        romaji: 'kore wa dono kurai karai desu ka? (amari / sukoshi / futsuu / totemo)',
+        en: 'How spicy is this? (not really / a little / medium / very)',
+        note: 'The choices let them point or answer in one word. Futsuu is "normal", their word for medium.',
+      },
     ],
   },
   {
