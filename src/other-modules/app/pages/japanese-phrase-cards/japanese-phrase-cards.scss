@@ -333,10 +333,9 @@ rt {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
   gap: 24px;
-  padding: 24px;
+  padding: 48px 24px 24px; // top clears the card number so furigana never sits under it
   font: inherit;
   text-align: center;
   background: #171f2b;
@@ -346,7 +345,10 @@ rt {
   overflow-y: auto;
 }
 
+/* Centered with auto margins, not justify-content: center, which pushes overflowing content
+   (the top line's furigana) above the scroll start where it can't be reached. */
 .show-ja {
+  margin-top: auto;
   color: #f2f5f8;
   font-size: clamp(2.4rem, 11vw, 5rem);
   font-weight: 700;
@@ -357,6 +359,10 @@ rt {
   color: #49c6ff;
   font-size: clamp(1.1rem, 4.5vw, 1.6rem);
   font-weight: 600;
+}
+
+.show-card > :last-child {
+  margin-bottom: auto;
 }
 
 .show-romaji {

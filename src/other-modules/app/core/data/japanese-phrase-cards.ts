@@ -477,6 +477,18 @@ export const PHRASE_CARD_GROUPS: PhraseCardGroup[] = [
           { ja: 'とても{辛|から}い', en: 'Very spicy' },
         ],
       },
+      {
+        no: 110,
+        ja: 'この{子|こ}におすすめの{料理|りょうり}はありますか？',
+        romaji: 'kono ko ni osusume no ryouri wa arimasu ka?',
+        en: 'What do you recommend for this child to eat?',
+        note: 'Point to your child as you show this, so they can judge the age.',
+        answers: [
+          { ja: 'お{子様|こさま}メニューがあります', en: "There's a kids' menu" },
+          { ja: 'これがおすすめです', en: 'This one (they point at the menu)' },
+          { ja: '{特|とく}にありません', en: 'Nothing special for kids' },
+        ],
+      },
     ],
   },
   {
