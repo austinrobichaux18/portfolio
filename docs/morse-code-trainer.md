@@ -4,9 +4,10 @@ Module at `/other-modules/morse-code`. Status (2026-12-01): **v1 on `master`; st
 
 ## Next steps (delete when done)
 
-1. **Offline: verify, don't assume.** The service worker (`ngsw-config.json`, scope `/other-modules/`) prefetches every `/*.js` chunk, so the page should work offline after one visit. Not yet checked: build, serve `dist/portfolio/browser`, load once, go offline (Chrome DevTools protocol `Network.emulateNetworkConditions`), reload. Speech needs an installed OS voice to work offline.
-2. **Type/tap mode bug (user, 2026-12-01: "typing/tapping mode doesnt seem to work"): not reproduced.** Headless Chrome tapping and key presses both grade and advance. Mode toggle moved out of collapsed Settings onto the main card. Ask the user what they saw (device, what happened) if it still fails.
-3. The user plays it to judge feel and sound.
+1. **Type/tap mode bug (user, 2026-12-01: "typing/tapping mode doesnt seem to work"): not reproduced.** Headless Chrome tapping and key presses both grade and advance. Mode toggle moved out of collapsed Settings onto the main card. Ask the user what they saw (device, what happened) if it still fails.
+2. The user plays it to judge feel and sound.
+
+**Offline works (checked 2026-12-01):** production build served from `dist/portfolio/browser`, one visit to `/other-modules/morse-code`, then server stopped and Chrome set offline: the reload came entirely from the service worker (document, `main`, styles, lazy chunks) and a drill started. Speech still needs an installed OS voice offline. A scratch static server must `path.resolve` its root on Windows, or every request falls through to `index.html` and nothing renders.
 
 Headless checks: the scratch Chrome-protocol driver must stub `speechSynthesis` and `AudioContext`; `--mute-audio` does not silence the OS speech voice (user, 2026-12-01: "mute the site you're testing with").
 
@@ -31,12 +32,12 @@ Learn to recognise Morse letters and numbers **by ear, instantly**. You hear a c
 2. **Codes are shown after the reveal, never before.** User, 2026-12-01: "show code under letters in drill screen" and an "All characters" grid like the kana one "with their code under them", tap to add or remove any character. The code appears under the revealed letter (drill, learn, listen) and in the grid; nothing hints the code before you answer.
 3. **Stages** (user, 2026-12-01: "'stages' like morsecodemaster.com … to add the next few letters"). `KOCH_STAGES` in `morse-chars.ts` groups the Koch order into 13 stages of 2–5 characters (stage 1 = K M, last stage = punctuation `. , ? / =`). The − / + stepper sets the active set to stages 1..N; the 90% offer still adds one character at a time (Koch). Any active set is allowed (minimum 2).
 4. **Reset history** (user, 2026-12-01) erases stats and answers, keeping the chosen characters and settings. It sits under the grid with a confirm step.
-3. **Audio: Web Audio API sine tone, 600 Hz default (450–800 adjustable), 5 ms raised-cosine ramps** so the tone doesn't click. Character speed defaults to **20 wpm** (dit = 1200/wpm = 60 ms), adjustable from 15 to 30. It's slightly gentler than CW Academy's 25 and still too fast to count. Farnsworth gaps use the ARRL formula: `ta = (60c − 37.2s) / (c·s)` seconds, character gap = 3·ta/19, word gap = 7·ta/19.
-4. **Spoken answer:** after a reveal, the browser's `speechSynthesis` says the character ("Kay", "Five"). This is the call-and-response style of Morse Code Ninja, and it keeps the loop audio-first. It can be turned off. Where no voice is installed it is skipped quietly.
-5. **Self-grading is the default; typed answers are an option.** This follows the user's request and is also what morsecode.world's ICR trainer uses. Self-grading is only as honest as the learner is, so a **Type** mode (press the letter key, graded automatically, exact timing) is a toggle in settings.
-6. **Speed counts toward the score.** A "good" answer is a correct one given within the **time limit (default 2.0 s from the end of the tone; adjustable 0.8–3 s)**. 2 s matches CW Academy's 6 wpm start, about one character every two seconds. If time runs out, the answer reveals itself and counts as a miss. Answers under **1.0 s are marked "instant"**, a goal that sits just above the 600 ms ICR target once you add the button press.
-7. **The next character is offered, never added automatically.** When the gate below is met, a banner reads "90% on 6 characters — add **A**?" with buttons [Add A] and [Keep practising]. You can also add or remove characters by hand at any time.
-8. **Module group:** add a new `ModuleGroup` value, `'Radio'`.
+5. **Audio: Web Audio API sine tone, 600 Hz default (450–800 adjustable), 5 ms raised-cosine ramps** so the tone doesn't click. Character speed defaults to **20 wpm** (dit = 1200/wpm = 60 ms), adjustable from 15 to 30. It's slightly gentler than CW Academy's 25 and still too fast to count. Farnsworth gaps use the ARRL formula: `ta = (60c − 37.2s) / (c·s)` seconds, character gap = 3·ta/19, word gap = 7·ta/19.
+6. **Spoken answer:** after a reveal, the browser's `speechSynthesis` says the character ("Kay", "Five"). This is the call-and-response style of Morse Code Ninja, and it keeps the loop audio-first. It can be turned off. Where no voice is installed it is skipped quietly.
+7. **Self-grading is the default; typed answers are an option.** This follows the user's request and is also what morsecode.world's ICR trainer uses. Self-grading is only as honest as the learner is, so a **Type** mode (press the letter key, graded automatically, exact timing) is a toggle on the main card.
+8. **Speed counts toward the score.** A "good" answer is a correct one given within the **time limit (default 2.0 s from the end of the tone; adjustable 0.8–3 s)**. 2 s matches CW Academy's 6 wpm start, about one character every two seconds. If time runs out, the answer reveals itself and counts as a miss. Answers under **1.0 s are marked "instant"**, a goal that sits just above the 600 ms ICR target once you add the button press.
+9. **The next character is offered, never added automatically.** When the gate below is met, a banner reads "90% on 6 characters — add **A**?" with buttons [Add A] and [Keep practising]. You can also add or remove characters by hand at any time.
+10. **Module group:** add a new `ModuleGroup` value, `'Radio'`.
 
 ## Readiness gate ("90% retention")
 
