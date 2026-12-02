@@ -1,4 +1,4 @@
-export type ModuleGroup = 'Japanese' | 'Local Folder' | 'Finance' | 'Music' | 'Programming';
+export type ModuleGroup = 'Japanese' | 'Local Folder' | 'Finance' | 'Music' | 'Programming' | 'Radio';
 
 export interface Module {
   id: string;

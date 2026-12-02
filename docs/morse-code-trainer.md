@@ -1,6 +1,12 @@
 # Morse Code Trainer — plan and design rules
 
-Planned module at `/other-modules/morse-code`. Status: **planned, not built** (2026-12-01).
+Module at `/other-modules/morse-code`. Status (2026-12-01): **v1 merged to `master`; awaiting the user's play-test.**
+
+## Next steps (delete when done)
+
+1. The user plays it to judge feel and sound (merged to `master` 2026-12-01).
+
+Built differently from the plan below: there is no Farnsworth spacing in v1 (single characters don't need it; it comes back with code groups). Esc ends a drill, replacing the Ctrl/Enter×2 keys. In Type mode, a grid of on-screen buttons for the active characters works on phones.
 
 ## Purpose
 

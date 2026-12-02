@@ -86,4 +86,9 @@ export const routes: Routes = [
     loadChildren: () => import('./pages/my-kitchen/my-kitchen.routes').then((m) => m.routes),
     title: 'My Kitchen | Austin Robichaux',
   },
+  {
+    path: 'morse-code',
+    loadComponent: () => import('./pages/morse-code/morse-code').then((m) => m.MorseCode),
+    title: 'Morse Code Trainer | Austin Robichaux',
+  },
 ];
