@@ -1,0 +1,133 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { MorseAnswer } from '../../core/models/MorseStats';
+import { MorseCode, summarise } from './morse-code';
+import { MorseAudio } from './morse-audio';
+import { addToStats } from './morse-readiness';
+
+/** Tones finish at once; waits never finish, so the drill stops after each step. */
+const fakeAudio = {
+  unlock: () => {},
+  play: () => Promise.resolve(true),
+  speak: () => Promise.resolve(true),
+  wait: () => new Promise<boolean>(() => {}),
+  stop: () => {},
+};
+
+const flush = () => new Promise((resolve) => setTimeout(resolve));
+
+describe('MorseCode', () => {
+  let component: MorseCode;
+  let fixture: ComponentFixture<MorseCode>;
+  // Bracket access reaches the protected template API.
+  let c: Record<string, any>;
+
+  async function create() {
+    TestBed.overrideComponent(MorseCode, {
+      set: { providers: [{ provide: MorseAudio, useValue: fakeAudio }] },
+    });
+    await TestBed.configureTestingModule({
+      imports: [MorseCode],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    fixture = TestBed.createComponent(MorseCode);
+    component = fixture.componentInstance;
+    c = component as unknown as Record<string, any>;
+    await fixture.whenStable();
+  }
+
+  beforeEach(() => localStorage.clear());
+
+  it('starts on setup with K and M', async () => {
+    await create();
+    expect(c['viewState']()).toBe('setup');
+    expect(c['active']()).toEqual(['K', 'M']);
+    expect(fixture.nativeElement.textContent).toContain('Start drill');
+  });
+
+  it('self-grades a round: reveal, then grade records a good answer', async () => {
+    await create();
+    c['startDrill']();
+    await flush();
+    expect(c['phase']()).toBe('waiting');
+    const char = c['current']();
+    c['reveal']();
+    expect(c['phase']()).toBe('revealed');
+    await c['grade'](true);
+    expect(c['sessionLog']().length).toBe(1);
+    expect(c['sessionLog']()[0]).toMatchObject({ char, correct: true, good: true });
+    expect(c['stats']()[char].attempts).toBe(1);
+    expect(JSON.parse(localStorage.getItem('other-modules-morse:progress')!).log.length).toBe(1);
+  });
+
+  it('typing the wrong character records a miss', async () => {
+    localStorage.setItem('other-modules-morse:settings', JSON.stringify({ mode: 'type' }));
+    await create();
+    c['startDrill']();
+    await flush();
+    const wrong = c['current']() === 'K' ? 'M' : 'K';
+    await Promise.race([c['answer'](wrong), flush()]);
+    expect(c['result']()).toMatchObject({ correct: false, good: false, typed: wrong });
+  });
+
+  it('counts running out of time as a miss', async () => {
+    vi.useFakeTimers();
+    try {
+      await create();
+      c['startDrill']();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(c['phase']()).toBe('waiting');
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(c['result']()).toMatchObject({ timedOut: true, good: false });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('offers the next character once the gate passes, and adding it opens Learn', async () => {
+    const now = Date.now();
+    const log: MorseAnswer[] = Array.from({ length: 50 }, (_, i) => ({
+      char: i % 2 ? 'M' : 'K',
+      correct: true,
+      good: true,
+      ms: 600,
+      at: now,
+    }));
+    const stats = log.reduce((s, a) => addToStats(s, a), {});
+    localStorage.setItem('other-modules-morse:progress', JSON.stringify({ activeCount: 2, log }));
+    localStorage.setItem('other-modules-morse:stats', JSON.stringify(stats));
+    await create();
+    expect(c['showOffer']()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Add U');
+    c['addNext']();
+    expect(c['active']()).toEqual(['K', 'M', 'U']);
+    expect(c['progress']().log).toEqual([]);
+    expect(c['viewState']()).toBe('learn');
+    expect(c['loopChar']()).toBe('U');
+  });
+});
+
+describe('summarise', () => {
+  it('reports good, instant, median and most-missed', () => {
+    const a = (char: string, good: boolean, ms: number): MorseAnswer => ({
+      char,
+      correct: good,
+      good,
+      ms,
+      at: 0,
+    });
+    const s = summarise([
+      a('K', true, 500),
+      a('M', true, 1500),
+      a('M', false, 2000),
+      a('K', true, 800),
+    ]);
+    expect(s).toEqual({
+      answers: 4,
+      goodPct: 75,
+      instantPct: 50,
+      medianMs: 800,
+      missed: [{ char: 'M', misses: 1 }],
+    });
+  });
+});

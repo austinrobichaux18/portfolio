@@ -1,0 +1,346 @@
+<section class="page-container morse-page">
+  <header class="page-header">
+    <a routerLink="/other-modules" class="back-link">← Other Modules</a>
+    <h1>Morse Code Trainer</h1>
+    <p>
+      Learn Morse by ear, the Koch way: two characters at full speed, then one more each time you
+      hit 90%. Name each sound before the timer runs out.
+    </p>
+  </header>
+
+  @if (
+    showOffer() && (viewState() === 'setup' || viewState() === 'drill' || viewState() === 'results')
+  ) {
+    <div class="offer" role="status">
+      <span>
+        <strong>{{ windowGoodPct() }}%</strong> on {{ active().length }} characters. Ready for
+        <strong class="offer-char">{{ nextChar() }}</strong
+        >?
+      </span>
+      <div class="offer-actions">
+        <button type="button" class="primary" (click)="addNext()">Add {{ nextChar() }}</button>
+        <button type="button" class="ghost" (click)="offerDismissed.set(true)">
+          Keep practising
+        </button>
+      </div>
+    </div>
+  }
+
+  @switch (viewState()) {
+    @case ('setup') {
+      <div class="card">
+        <div class="set-head">
+          <h2>Your characters ({{ active().length }} of {{ totalChars }})</h2>
+          <p class="hint">Tap one to hear it.</p>
+        </div>
+        <div class="chips">
+          @for (row of charRows(); track row.char) {
+            <button
+              type="button"
+              class="chip"
+              [class.weak]="row.weak && row.goodPct !== null"
+              (click)="hear(row.char)"
+            >
+              <span class="chip-char">{{ row.char }}</span>
+              <span class="chip-stat">
+                @if (row.goodPct === null) {
+                  new
+                } @else {
+                  {{ row.goodPct }}% ·
+                  {{ row.medianMs === null ? '–' : (row.medianMs / 1000).toFixed(1) + 's' }}
+                }
+              </span>
+            </button>
+          }
+          @if (nextChar(); as next) {
+            <span class="chip next-chip" title="Next in the Koch order">
+              <span class="chip-char">{{ next }}</span>
+              <span class="chip-stat">next</span>
+            </span>
+          }
+        </div>
+
+        <div class="gate">
+          <p class="row-label">Unlock {{ nextChar() ?? '—' }} when all of these are met</p>
+          <ul>
+            <li [class.met]="readiness().sinceUnlock >= readinessRule.minSinceUnlock">
+              Answers since last character:
+              <strong>{{ readiness().sinceUnlock }}</strong> / {{ readinessRule.minSinceUnlock }}
+            </li>
+            <li
+              [class.met]="
+                windowGoodPct() !== null && windowGoodPct()! >= readinessRule.windowGood * 100
+              "
+            >
+              Good in the last {{ readinessRule.window }}:
+              <strong>{{ windowGoodPct() ?? '–' }}%</strong> / {{ readinessRule.windowGood * 100 }}%
+            </li>
+            <li [class.met]="readiness().todayInWindow >= readinessRule.minToday">
+              From today: <strong>{{ readiness().todayInWindow }}</strong> /
+              {{ readinessRule.minToday }}
+            </li>
+            <li [class.met]="readiness().weakChars.length === 0">
+              Every character at {{ readinessRule.perCharGood * 100 }}%+:
+              <strong>{{
+                readiness().weakChars.length ? readiness().weakChars.join(' ') + ' to go' : 'yes'
+              }}</strong>
+            </li>
+          </ul>
+          <p class="hint">
+            "Good" means right <em>and</em> within {{ settings().timeLimitMs / 1000 }}s of the tone
+            ending.
+          </p>
+        </div>
+
+        <div class="start-row">
+          <button type="button" class="primary big" (click)="startDrill()">Start drill</button>
+          <button type="button" class="ghost" (click)="startListen()">Listen mode</button>
+        </div>
+
+        <details class="settings">
+          <summary>Settings</summary>
+          <div class="setting">
+            <label for="wpm"
+              >Character speed: <strong>{{ settings().wpm }} wpm</strong></label
+            >
+            <input
+              id="wpm"
+              type="range"
+              [min]="limits.wpm.min"
+              [max]="limits.wpm.max"
+              [value]="settings().wpm"
+              (input)="updateSetting('wpm', numberFrom($event))"
+            />
+            <p class="hint">Fast enough that you can't count dits. 20–25 is the usual range.</p>
+          </div>
+          <div class="setting">
+            <label for="limit">
+              Time limit: <strong>{{ (settings().timeLimitMs / 1000).toFixed(1) }}s</strong>
+            </label>
+            <input
+              id="limit"
+              type="range"
+              step="100"
+              [min]="limits.timeLimitMs.min"
+              [max]="limits.timeLimitMs.max"
+              [value]="settings().timeLimitMs"
+              (input)="updateSetting('timeLimitMs', numberFrom($event))"
+            />
+          </div>
+          <div class="setting">
+            <label for="tone"
+              >Tone: <strong>{{ settings().toneHz }} Hz</strong></label
+            >
+            <input
+              id="tone"
+              type="range"
+              step="10"
+              [min]="limits.toneHz.min"
+              [max]="limits.toneHz.max"
+              [value]="settings().toneHz"
+              (input)="updateSetting('toneHz', numberFrom($event))"
+              (change)="hear(active()[0])"
+            />
+          </div>
+          <label class="check">
+            <input
+              type="checkbox"
+              [checked]="settings().voice"
+              (change)="updateSetting('voice', checkedFrom($event))"
+            />
+            Say the answer out loud
+          </label>
+          <div class="setting">
+            <span class="row-label">Answer by</span>
+            <div class="seg">
+              <button
+                type="button"
+                [class.on]="settings().mode === 'self'"
+                (click)="updateSetting('mode', 'self')"
+              >
+                Grading myself
+              </button>
+              <button
+                type="button"
+                [class.on]="settings().mode === 'type'"
+                (click)="updateSetting('mode', 'type')"
+              >
+                Typing / tapping
+              </button>
+            </div>
+          </div>
+          <div class="set-edit">
+            @if (nextChar(); as next) {
+              <button type="button" class="link-btn" (click)="addNext()">Add {{ next }} now</button>
+            }
+            @if (progress().activeCount > 2) {
+              <button type="button" class="link-btn" (click)="removeLast()">
+                Remove {{ active()[active().length - 1] }}
+              </button>
+            }
+            @if (confirmingReset()) {
+              <button type="button" class="link-btn danger" (click)="resetAll()">
+                Yes, erase all progress
+              </button>
+              <button type="button" class="link-btn" (click)="confirmingReset.set(false)">
+                Cancel
+              </button>
+            } @else {
+              <button type="button" class="link-btn danger" (click)="confirmingReset.set(true)">
+                Start over
+              </button>
+            }
+          </div>
+          <p class="hint">
+            On iPhone the silent switch mutes this page. Keys: Space reveal, J/→ got it, F/← missed,
+            R replay, Esc end. In typing mode just press the character.
+          </p>
+        </details>
+      </div>
+    }
+
+    @case ('learn') {
+      <div class="card stage">
+        <p class="row-label">New character</p>
+        <div class="big-char">{{ loopChar() }}</div>
+        <p class="hint">Listen to its sound until it feels like a word, not dots and dashes.</p>
+        <div class="start-row center">
+          <button type="button" class="ghost" (click)="toggleLoop()">
+            {{ looping() ? 'Stop' : 'Play again' }}
+          </button>
+          <button type="button" class="primary big" (click)="startDrill()">Start drill</button>
+        </div>
+      </div>
+    }
+
+    @case ('listen') {
+      <div class="card stage">
+        <p class="row-label">Listen mode: name it before it's said</p>
+        <div class="big-char" [class.hidden-char]="!loopRevealed()">
+          {{ loopRevealed() ? loopChar() : '?' }}
+        </div>
+        <div class="start-row center">
+          <button type="button" class="ghost" (click)="toggleLoop()">
+            {{ looping() ? 'Pause' : 'Resume' }}
+          </button>
+          <button type="button" class="ghost" (click)="backToSetup()">Done</button>
+        </div>
+      </div>
+    }
+
+    @case ('drill') {
+      <div class="card stage">
+        <div class="drill-top">
+          <span class="row-label">
+            Last {{ readinessRule.window }}: <strong>{{ windowGoodPct() ?? '–' }}%</strong>
+          </span>
+          <span class="meter" aria-hidden="true">
+            <span class="meter-fill" [style.width.%]="windowGoodPct() ?? 0"></span>
+            <span class="meter-mark" [style.left.%]="readinessRule.windowGood * 100"></span>
+          </span>
+          <span class="row-label">{{ sessionLog().length }} answered</span>
+        </div>
+
+        @if (phase() === 'revealed') {
+          <div
+            class="big-char"
+            [class.good]="result()?.good"
+            [class.bad]="result() && !result()!.good"
+          >
+            {{ current() }}
+          </div>
+          @if (result(); as r) {
+            <p class="verdict" [class.good]="r.good" [class.bad]="!r.good">
+              @if (r.timedOut) {
+                Too slow, counted as a miss
+              } @else if (!r.correct) {
+                Missed{{ r.typed ? ' (you pressed ' + r.typed + ')' : '' }}
+              } @else if (!r.good) {
+                Right but slow ({{ (r.ms / 1000).toFixed(2) }}s)
+              } @else {
+                {{ r.ms < instantMs ? 'Instant' : 'Good' }} · {{ (r.ms / 1000).toFixed(2) }}s
+              }
+            </p>
+          } @else {
+            <div class="grade-row">
+              <button type="button" class="grade miss" (click)="grade(false)">✗ Missed</button>
+              <button type="button" class="grade hit" (click)="grade(true)">✓ Got it</button>
+            </div>
+            <button type="button" class="link-btn" (click)="replay()">Replay sound (R)</button>
+          }
+        } @else {
+          <div class="big-char hidden-char" [class.pulse]="phase() === 'playing'">?</div>
+          @if (settings().mode === 'self') {
+            <button type="button" class="primary reveal" (click)="reveal()">Reveal (Space)</button>
+          }
+        }
+
+        @if (settings().mode === 'type') {
+          <div class="answer-grid">
+            @for (char of active(); track char) {
+              <button
+                type="button"
+                class="answer-key"
+                [disabled]="phase() === 'revealed'"
+                (click)="answer(char)"
+              >
+                {{ char }}
+              </button>
+            }
+          </div>
+        }
+
+        <button type="button" class="ghost end" (click)="endSession()">End session (Esc)</button>
+      </div>
+    }
+
+    @case ('results') {
+      <div class="card">
+        <h2>Session done</h2>
+        <div class="stat-row">
+          <div class="stat">
+            <strong>{{ summary().answers }}</strong
+            ><span>answered</span>
+          </div>
+          <div class="stat">
+            <strong>{{ summary().goodPct }}%</strong><span>good</span>
+          </div>
+          <div class="stat">
+            <strong>{{ summary().instantPct }}%</strong><span>instant</span>
+          </div>
+          <div class="stat">
+            <strong>{{
+              summary().medianMs === null ? '–' : (summary().medianMs! / 1000).toFixed(2) + 's'
+            }}</strong>
+            <span>median time</span>
+          </div>
+        </div>
+        @if (summary().missed.length) {
+          <p class="row-label">Missed or slow</p>
+          <div class="chips">
+            @for (m of summary().missed; track m.char) {
+              <button type="button" class="chip weak" (click)="hear(m.char)">
+                <span class="chip-char">{{ m.char }}</span>
+                <span class="chip-stat">×{{ m.misses }}</span>
+              </button>
+            }
+          </div>
+        }
+        @if (!readiness().ready && nextChar()) {
+          <p class="hint">
+            {{ nextChar() }} unlocks after
+            {{
+              readiness().sinceUnlock < readinessRule.minSinceUnlock
+                ? readinessRule.minSinceUnlock - readiness().sinceUnlock + ' more answers and '
+                : ''
+            }}{{ readinessRule.windowGood * 100 }}% good over your last {{ readinessRule.window }}.
+          </p>
+        }
+        <div class="start-row">
+          <button type="button" class="primary big" (click)="startDrill()">Go again</button>
+          <button type="button" class="ghost" (click)="backToSetup()">Back</button>
+        </div>
+      </div>
+    }
+  }
+</section>

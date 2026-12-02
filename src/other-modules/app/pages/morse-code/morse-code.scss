@@ -1,0 +1,482 @@
+// Morse Code Trainer — same palette as the kana / music trainers.
+$muted: #8f9bad;
+$accent: #49c6ff;
+$good: #4ade80;
+$bad: #ff7b7b;
+$panel: rgba(23, 31, 43, 0.7);
+$line: rgba(255, 255, 255, 0.08);
+
+.page-header {
+  max-width: 800px;
+  margin: 0 auto 24px;
+
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    margin: 8px 0;
+  }
+
+  p {
+    color: $muted;
+  }
+}
+
+.back-link {
+  color: $muted;
+  font-size: 0.9rem;
+  text-decoration: none;
+
+  &:hover {
+    color: $accent;
+  }
+}
+
+.card {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 40px);
+  background: $panel;
+  border: 1px solid $line;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+}
+
+.hint {
+  margin: 0;
+  color: $muted;
+  font-size: 0.85rem;
+}
+
+.row-label {
+  margin: 0;
+  color: $muted;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.2s;
+}
+
+.primary {
+  padding: 12px 26px;
+  border: none;
+  border-radius: 10px;
+  background: $accent;
+  color: #081018;
+  font-weight: 600;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &.big {
+    padding: 14px 32px;
+    font-size: 1.05rem;
+  }
+}
+
+.ghost {
+  padding: 12px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+
+  &:hover {
+    border-color: $accent;
+    color: $accent;
+  }
+}
+
+.link-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: $accent;
+  font-size: 0.9rem;
+
+  &.danger {
+    color: $bad;
+  }
+}
+
+.start-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+
+  &.center {
+    justify-content: center;
+  }
+}
+
+// ----- setup -----
+
+.set-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+
+  &:hover {
+    border-color: $accent;
+  }
+
+  &.weak {
+    border-color: rgba(255, 123, 123, 0.5);
+  }
+
+  &.next-chip {
+    border-style: dashed;
+    opacity: 0.55;
+  }
+}
+
+.chip-char {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.chip-stat {
+  color: $muted;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.gate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+  }
+
+  li {
+    color: $muted;
+
+    &::before {
+      content: '○ ';
+    }
+
+    &.met {
+      color: $good;
+
+      &::before {
+        content: '● ';
+      }
+    }
+
+    strong {
+      color: #e6edf5;
+    }
+  }
+}
+
+.settings {
+  border-top: 1px solid $line;
+  padding-top: 16px;
+
+  summary {
+    cursor: pointer;
+    color: $muted;
+  }
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  input[type='range'] {
+    width: 100%;
+    max-width: 420px;
+    accent-color: $accent;
+  }
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  input {
+    accent-color: $accent;
+  }
+}
+
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  overflow: hidden;
+  align-self: flex-start;
+
+  button {
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    color: $muted;
+
+    &.on {
+      background: $accent;
+      color: #081018;
+      font-weight: 600;
+    }
+  }
+}
+
+.set-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+// ----- offer banner -----
+
+.offer {
+  max-width: 800px;
+  margin: 0 auto 16px;
+  padding: 16px 20px;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  border-radius: 14px;
+  background: rgba(74, 222, 128, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.offer-char {
+  font-size: 1.3rem;
+  color: $good;
+}
+
+.offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+// ----- learn / listen / drill -----
+
+.stage {
+  align-items: center;
+  text-align: center;
+}
+
+.drill-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.meter {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: $accent;
+  transition: width 0.3s;
+}
+
+.meter-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: $good;
+}
+
+.big-char {
+  font-size: clamp(6rem, 30vw, 10rem);
+  font-weight: 700;
+  line-height: 1;
+  min-height: 1em;
+
+  &.hidden-char {
+    color: rgba(255, 255, 255, 0.15);
+  }
+
+  &.pulse {
+    color: $accent;
+    opacity: 0.6;
+  }
+
+  &.good {
+    color: $good;
+  }
+
+  &.bad {
+    color: $bad;
+  }
+}
+
+.verdict {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+
+  &.good {
+    color: $good;
+  }
+
+  &.bad {
+    color: $bad;
+  }
+}
+
+.reveal {
+  width: min(100%, 360px);
+  padding: 22px;
+  font-size: 1.2rem;
+}
+
+.grade-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(100%, 480px);
+}
+
+.grade {
+  padding: 22px 12px;
+  border-radius: 14px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+
+  &.hit {
+    background: rgba(74, 222, 128, 0.15);
+    border-color: rgba(74, 222, 128, 0.5);
+    color: $good;
+  }
+
+  &.miss {
+    background: rgba(255, 123, 123, 0.12);
+    border-color: rgba(255, 123, 123, 0.45);
+    color: $bad;
+  }
+
+  &:hover {
+    filter: brightness(1.2);
+  }
+}
+
+.answer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.answer-key {
+  padding: 14px 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.end {
+  margin-top: 8px;
+}
+
+// ----- results -----
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+
+  strong {
+    font-size: 1.6rem;
+  }
+
+  span {
+    color: $muted;
+    font-size: 0.8rem;
+  }
+}
+
+// Phone landscape: keep the drill on one screen.
+@media (orientation: landscape) and (max-height: 500px) {
+  .big-char {
+    font-size: 30vh;
+  }
+
+  .grade,
+  .reveal {
+    padding: 12px;
+  }
+}

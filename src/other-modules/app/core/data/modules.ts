@@ -117,4 +117,13 @@ export const modules: Module[] = [
     lastUpdated: '2026-10-12',
     group: 'Programming',
   },
+  {
+    id: 'morse-code',
+    title: 'Morse Code Trainer',
+    description:
+      'Learn Morse by ear with the Koch method: characters at full speed, timed answers, and the next character offered at 90%.',
+    route: 'morse-code',
+    lastUpdated: '2026-12-01',
+    group: 'Radio',
+  },
 ];

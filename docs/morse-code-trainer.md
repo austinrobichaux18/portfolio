@@ -1,6 +1,14 @@
 # Morse Code Trainer — plan and design rules
 
-Planned module at `/other-modules/morse-code`. Status: **planned, not built** (2026-12-01).
+Module at `/other-modules/morse-code`. Status (2026-12-01): **v1 built on branch `morse-code`, not merged.**
+
+## Next steps (delete when done)
+
+1. Fix the 2 failing tests in `pages/morse-code/morse-code.spec.ts` (one is "counts running out of time as a miss"; run `npx ng test --watch=false --include=**/morse-code.spec.ts`). The other 5 morse spec files pass.
+2. Add the `/projects` case study in `src/app/core/data/projects.ts` (CLAUDE.md checklist; copy the `music-note-trainer` entry's shape).
+3. Merge to `master`, then the user plays it to judge feel and sound.
+
+Built differently from the plan below: there is no Farnsworth spacing in v1 (single characters don't need it; it comes back with code groups). Esc ends a drill, replacing the Ctrl/Enter×2 keys. In Type mode, a grid of on-screen buttons for the active characters works on phones.
 
 ## Purpose
 
