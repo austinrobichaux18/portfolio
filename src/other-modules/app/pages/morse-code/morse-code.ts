@@ -15,7 +15,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { AnalyticsService } from '../../../../app/core/services/analytics';
 import { MorseAnswer, MorseSettings } from '../../core/models/MorseStats';
 import {
@@ -66,7 +65,7 @@ const LEARN_LOOPS = 15;
 
 @Component({
   selector: 'app-morse-code',
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [NgTemplateOutlet],
   providers: [MorseAudio],
   templateUrl: './morse-code.html',
   styleUrl: './morse-code.scss',

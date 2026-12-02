@@ -20,16 +20,6 @@ $line: rgba(255, 255, 255, 0.08);
   }
 }
 
-.back-link {
-  color: $muted;
-  font-size: 0.9rem;
-  text-decoration: none;
-
-  &:hover {
-    color: $accent;
-  }
-}
-
 .card {
   max-width: 800px;
   margin: 0 auto;

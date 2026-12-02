@@ -1,0 +1,71 @@
+<div class="shell" [class.shell--collapsed]="collapsed()">
+  <aside class="sidebar" aria-label="Modules">
+    <div class="sidebar-top">
+      <button
+        type="button"
+        class="mobile-toggle"
+        [attr.aria-expanded]="mobileOpen()"
+        aria-controls="modules-nav"
+        (click)="mobileOpen.set(!mobileOpen())"
+      >
+        Modules
+        @if (current(); as m) {
+          <span class="mobile-current">/ {{ m.title }}</span>
+        }
+        <span class="chevron" [class.chevron--open]="mobileOpen()" aria-hidden="true">▾</span>
+      </button>
+
+      <a routerLink="/modules" class="all-link">← All modules</a>
+
+      <button
+        type="button"
+        class="collapse-toggle"
+        [attr.aria-label]="collapsed() ? 'Show modules menu' : 'Hide modules menu'"
+        [attr.aria-expanded]="!collapsed()"
+        aria-controls="modules-nav"
+        (click)="toggleCollapsed()"
+      >
+        {{ collapsed() ? '»' : '«' }}
+      </button>
+    </div>
+
+    <nav id="modules-nav" class="nav" [class.nav--mobile-open]="mobileOpen()">
+      <a routerLink="/modules" class="all-link all-link--mobile">← All modules</a>
+      @for (group of groups; track group.label) {
+        <section class="group" [class.group--current]="group.label === current()?.group">
+          <button
+            type="button"
+            class="group-toggle"
+            [attr.aria-expanded]="isOpen(group.label)"
+            (click)="toggleGroup(group.label)"
+          >
+            <span class="chevron" [class.chevron--open]="isOpen(group.label)" aria-hidden="true"
+              >▸</span
+            >
+            {{ group.label }}
+            <span class="count">{{ group.modules.length }}</span>
+          </button>
+          @if (isOpen(group.label)) {
+            <ul>
+              @for (m of group.modules; track m.id) {
+                <li>
+                  <a
+                    [routerLink]="['/modules', m.route]"
+                    routerLinkActive="active"
+                    ariaCurrentWhenActive="page"
+                    (click)="mobileOpen.set(false)"
+                    >{{ navTitle(m) }}</a
+                  >
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    </nav>
+  </aside>
+
+  <div class="content">
+    <router-outlet />
+  </div>
+</div>

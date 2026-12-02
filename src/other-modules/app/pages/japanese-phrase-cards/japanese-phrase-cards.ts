@@ -13,7 +13,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { PHRASE_CARD_GROUPS } from '../../core/data/japanese-phrase-cards';
 import { HOME_CURRENCIES, RATES_DATE, ROUND_YEN, YEN_PRICES } from '../../core/data/yen-prices';
 import { PhraseCard, PhraseCardGroup } from '../../core/models/PhraseCard';
@@ -114,7 +113,7 @@ export function filterGroups(
 
 @Component({
   selector: 'app-japanese-phrase-cards',
-  imports: [RouterLink, NgTemplateOutlet, FuriganaPipe],
+  imports: [NgTemplateOutlet, FuriganaPipe],
   templateUrl: './japanese-phrase-cards.html',
   styleUrl: './japanese-phrase-cards.scss',
 })

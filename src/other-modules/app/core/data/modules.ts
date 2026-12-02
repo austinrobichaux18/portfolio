@@ -1,4 +1,14 @@
-import { Module } from '../models/Module';
+import { Module, ModuleGroup } from '../models/Module';
+
+/** Display order of groups on the Modules home page and in the modules sidebar. */
+export const moduleGroups: ModuleGroup[] = [
+  'Local Folder',
+  'Finance',
+  'Japanese',
+  'Programming',
+  'Music',
+  'Radio',
+];
 
 export const modules: Module[] = [
   {
