@@ -37,7 +37,7 @@ Learn to recognise Morse letters and numbers **by ear, instantly**. You hear a c
 8. **Type mode is the default; self-grading is the option** (user, 2026-12-01: "should look more like a textbox - i didnt realize i could type there. Use typing mode by default"). The drill shows a real text box ("Type what you hear"), focused each round on mouse/keyboard devices; on touch screens it isn't auto-focused so the on-screen keyboard doesn't cover the answer buttons. Keys pressed anywhere on the page also answer. Self-grading (Reveal, then ✓/✗, as on morsecode.world) is the other choice on the main card's mode toggle.
 9. **The drill view never changes; answers roll straight into the next sound** (user, 2026-12-01, after several misses: "speed design. DONT CHANGE THE VIEW OF THE GAME bro. i said it multiple times. Have some history rows below or something but keep the view the same. roll right into the next letter/sound seamlessly for speed"). The big "?", Replay button, type box and answer buttons stay put the whole drill. Each answer lands as a row in a history list below (newest on top, last 8 kept, height reserved so nothing shifts): letter, code, verdict, time. A right typed answer starts the next sound immediately; a miss first lets the voice say the right letter (if voice is on), then rolls on. No timer ever changes the screen: past the time limit the "?" just waits, and Space or Replay plays the sound again. Self-grade mode: Enter reveals into the top history row and the Reveal button becomes ✓/✗ in the same slot; grading rolls on at once. No pause, no Next. During a drill the add-next offer (rule 11) appears under the history, never above the "?".
 10. **Speed counts toward the score.** A "good" answer is a correct one given within the **time limit (default 2.0 s from the end of the tone; adjustable 0.8–3 s)**. 2 s matches CW Academy's 6 wpm start, about one character every two seconds. Running past it changes nothing on screen (rule 9); a right answer after it scores "Right but slow", not good, and replays don't reset the clock. Answers under **1.0 s are marked "instant"**, a goal that sits just above the 600 ms ICR target once you add the button press.
-11. **The next character is offered, never added automatically.** When the gate below is met, a banner reads "90% on 6 characters — add **A**?" with buttons [Add A] and [Keep practising]. You can also add or remove characters by hand at any time.
+11. **The next character is offered, never added automatically.** When the gate below is met, a banner reads "90% on 6 characters — add **A**?" with buttons [Add A] and [Keep practising]. You can also add or remove characters by hand at any time. **The drill always has a "+ Add U" button** next to End session (user, 2026-12-01: "drill screen should be able to add next letter"). Adding from a drill (that button or the offer) keeps drilling: no jump to Learn (rule 9). The new character gets its 30% share of draws. Adding outside a drill opens Learn.
 12. **Module group:** add a new `ModuleGroup` value, `'Radio'`.
 
 ## Readiness gate ("90% retention")
@@ -70,7 +70,7 @@ The selector reuses the weighted-Laplace pattern from `note-selector.ts`, with t
 
 - Weight = (misses + 1) / (attempts + 2), plus a **slowness** term (median time ÷ time limit), plus a **staleness** boost for characters not heard recently (spaced practice).
 - While a new character has fewer than 20 attempts, it gets about 30% of draws, so it is heard a lot without flooding the session.
-- The same character is never played twice in a row.
+- **Random, repeats allowed, at most 3 in a row** (user, 2026-12-01: "the pattern is too easy its always just KMKMKM… it should be a bit random"). The old no-repeat rule turned two characters into strict alternation, so you could answer without listening.
 
 ## Phones
 
@@ -91,7 +91,7 @@ The selector reuses the weighted-Laplace pattern from `note-selector.ts`, with t
   - `morse-storage.ts`: localStorage `other-modules-morse:*` (settings, active count, stats, sessions).
   - `morse-audio.ts`: thin Web Audio and speechSynthesis wrapper. The only untested file; it is mocked in the component spec.
   - `morse-code.ts/.html/.scss`: page with viewState `'setup' | 'learn' | 'drill' | 'listen' | 'results'`.
-- Specs: timing (PARIS = 50 dits at the given wpm; Farnsworth gaps), data (36 unique characters, valid codes, order complete), readiness (each gate condition, plus the post-unlock reset), selector (no repeats, new-character share, weighting), storage (round trip and corrupt-data fallback), and component create.
+- Specs: timing (PARIS = 50 dits at the given wpm; Farnsworth gaps), data (36 unique characters, valid codes, order complete), readiness (each gate condition, plus the post-unlock reset), selector (repeats allowed, run cap, new-character share, weighting), storage (round trip and corrupt-data fallback), and component create.
 - Registration: the `Module.ts` group, a `modules.ts` entry, the route in `other-modules.routes.ts`, and a case study in `src/app/core/data/projects.ts` (focus on the tech: Web Audio scheduling, the Koch gate, adaptive selection).
 
 ## Later (not in v1)

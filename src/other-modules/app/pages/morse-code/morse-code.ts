@@ -101,6 +101,8 @@ export class MorseCode {
   protected readonly history = signal<HistoryRow[]>([]);
   protected readonly historyRows = HISTORY_ROWS;
   private historyId = 0;
+  /** This drill's played characters, oldest first, so the selector can cap runs. */
+  private picks: string[] = [];
   protected readonly sessionLog = signal<MorseAnswer[]>([]);
   protected readonly offerDismissed = signal(false);
   protected readonly loopChar = signal<string | null>(null);
@@ -196,13 +198,14 @@ export class MorseCode {
 
   // ----- character set -----
 
+  /** Adds the next Koch character. In a drill it stays in the drill (rule 9); elsewhere opens Learn. */
   protected addNext(): void {
     const next = this.nextChar();
     if (!next) return;
     this.setProgress({ active: [...this.active(), next], log: [] });
     this.offerDismissed.set(false);
     this.analytics.track('morse_char_added', { char: next, count: this.active().length });
-    this.startLearn(next);
+    if (this.viewState() !== 'drill') this.startLearn(next);
   }
 
   protected isActive(char: string): boolean {
@@ -301,11 +304,11 @@ export class MorseCode {
   private async listenLoop(): Promise<void> {
     const token = ++this.run;
     this.looping.set(true);
-    let last: string | null = null;
+    const picks: string[] = [];
     while (token === this.run) {
       const s = this.settings();
-      const char = pickNextChar(this.active(), {}, last, null, s.timeLimitMs, Date.now());
-      last = char;
+      const char = pickNextChar(this.active(), {}, picks, null, s.timeLimitMs, Date.now());
+      picks.push(char);
       this.loopChar.set(char);
       this.loopRevealed.set(false);
       if (!(await this.audio.play(morseChar(char).code, s.wpm, s.toneHz))) break;
@@ -324,6 +327,7 @@ export class MorseCode {
     this.audio.unlock();
     this.sessionLog.set([]);
     this.history.set([]);
+    this.picks = [];
     this.offerDismissed.set(false);
     this.current.set(null);
     this.viewState.set('drill');
@@ -359,12 +363,13 @@ export class MorseCode {
     const char = pickNextChar(
       this.active(),
       this.stats(),
-      this.current(),
+      this.picks,
       this.newestChar(),
       s.timeLimitMs,
       Date.now(),
     );
     this.current.set(char);
+    this.picks = [...this.picks, char].slice(-10);
     this.phase.set('playing');
     this.focusTypeBox();
     const finished = await this.audio.play(morseChar(char).code, s.wpm, s.toneHz);

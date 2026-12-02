@@ -152,6 +152,31 @@ describe('MorseCode', () => {
     await create();
     expect(c['showOffer']()).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Add U');
+    c['addNext']();
+    expect(c['active']()).toEqual(['K', 'M', 'U']);
+    expect(c['progress']().log).toEqual([]);
+    expect(c['viewState']()).toBe('learn');
+    expect(c['loopChar']()).toBe('U');
+  });
+
+  it('in a drill, the offer sits under the history and adding stays in the drill', async () => {
+    const now = Date.now();
+    const log: MorseAnswer[] = Array.from({ length: 50 }, (_, i) => ({
+      char: i % 2 ? 'M' : 'K',
+      correct: true,
+      good: true,
+      ms: 600,
+      at: now,
+    }));
+    localStorage.setItem(
+      'other-modules-morse:progress',
+      JSON.stringify({ active: ['K', 'M'], log }),
+    );
+    localStorage.setItem(
+      'other-modules-morse:stats',
+      JSON.stringify(log.reduce((s, a) => addToStats(s, a), {})),
+    );
+    await create();
     // In a drill the offer goes under the history, never above the "?" where it would shift it.
     c['startDrill']();
     fixture.detectChanges();
@@ -163,9 +188,20 @@ describe('MorseCode', () => {
     expect(history.compareDocumentPosition(offer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     c['addNext']();
     expect(c['active']()).toEqual(['K', 'M', 'U']);
-    expect(c['progress']().log).toEqual([]);
-    expect(c['viewState']()).toBe('learn');
-    expect(c['loopChar']()).toBe('U');
+    expect(c['viewState']()).toBe('drill');
+  });
+
+  it('the drill always has an Add-next button that keeps drilling', async () => {
+    await create();
+    c['startDrill']();
+    fixture.detectChanges();
+    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.add-next');
+    expect(btn.textContent).toContain('Add U');
+    btn.click();
+    fixture.detectChanges();
+    expect(c['active']()).toEqual(['K', 'M', 'U']);
+    expect(c['viewState']()).toBe('drill');
+    expect(fixture.nativeElement.querySelector('.add-next').textContent).toContain('Add R');
   });
 });
 

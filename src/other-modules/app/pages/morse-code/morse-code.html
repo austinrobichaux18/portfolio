@@ -384,6 +384,11 @@
         </ol>
 
         <div class="drill-actions">
+          @if (nextChar(); as next) {
+            <button type="button" class="ghost add-next" (click)="addNext()">
+              + Add {{ next }} <span class="key-code">{{ code(next) }}</span>
+            </button>
+          }
           <button type="button" class="ghost" (click)="endSession()">End session (Esc)</button>
         </div>
 
