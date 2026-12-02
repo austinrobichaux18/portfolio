@@ -719,3 +719,9 @@ button {
     padding: 12px;
   }
 }
+
+// In a drill the offer sits under everything, so it never pushes the drill down.
+.stage .offer {
+  width: 100%;
+  margin: 8px 0 0;
+}

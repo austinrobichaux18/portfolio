@@ -9,9 +9,8 @@
     </p>
   </header>
 
-  @if (
-    showOffer() && (viewState() === 'setup' || viewState() === 'drill' || viewState() === 'results')
-  ) {
+  <!-- Offer banner: above setup/results, at the bottom of the drill so nothing there moves. -->
+  <ng-template #offer>
     <div class="offer" role="status">
       <span>
         <strong>{{ windowGoodPct() }}%</strong> on {{ active().length }} characters. Ready for
@@ -26,6 +25,10 @@
         </button>
       </div>
     </div>
+  </ng-template>
+
+  @if (showOffer() && (viewState() === 'setup' || viewState() === 'results')) {
+    <ng-container [ngTemplateOutlet]="offer" />
   }
 
   @switch (viewState()) {
@@ -383,6 +386,10 @@
         <div class="drill-actions">
           <button type="button" class="ghost" (click)="endSession()">End session (Esc)</button>
         </div>
+
+        @if (showOffer()) {
+          <ng-container [ngTemplateOutlet]="offer" />
+        }
       </div>
     }
 

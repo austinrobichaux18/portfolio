@@ -3,6 +3,7 @@
  * Owns the screens (setup, learn, drill, listen, results), the drill loop and keyboard
  * shortcuts; timing, readiness, selection and storage live in the sibling pure files.
  */
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -65,7 +66,7 @@ const LEARN_LOOPS = 15;
 
 @Component({
   selector: 'app-morse-code',
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet],
   providers: [MorseAudio],
   templateUrl: './morse-code.html',
   styleUrl: './morse-code.scss',

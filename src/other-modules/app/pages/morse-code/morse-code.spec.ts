@@ -152,6 +152,15 @@ describe('MorseCode', () => {
     await create();
     expect(c['showOffer']()).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Add U');
+    // In a drill the offer goes under the history, never above the "?" where it would shift it.
+    c['startDrill']();
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const offer = el.querySelector('.stage .offer')!;
+    expect(offer).toBeTruthy();
+    expect(el.querySelectorAll('.offer').length).toBe(1);
+    const history = el.querySelector('.history')!;
+    expect(history.compareDocumentPosition(offer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     c['addNext']();
     expect(c['active']()).toEqual(['K', 'M', 'U']);
     expect(c['progress']().log).toEqual([]);
