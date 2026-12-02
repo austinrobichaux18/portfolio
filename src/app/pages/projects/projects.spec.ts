@@ -21,4 +21,12 @@ describe('Projects', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('renders one section per group and a tile per project', () => {
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.project-section').length).toBe(component.sections.length);
+    const tiles = component.sections.reduce((n, s) => n + s.projects.length, 0);
+    expect(el.querySelectorAll('app-project-tile').length).toBe(tiles);
+  });
 });

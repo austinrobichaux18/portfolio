@@ -1,43 +1,85 @@
-
 .page-header {
-
-    margin-bottom:60px;
+    margin-bottom: 48px;
 
     h1 {
-
-        font-size:3rem;
-
-        margin-bottom:16px;
-
+        font-size: 3rem;
+        margin-bottom: 16px;
     }
 
     p {
-
-        color:#8f9bad;
-
-        font-size:1.1rem;
-
+        color: #8f9bad;
+        font-size: 1.1rem;
     }
-
 }
 
-.project-grid {
-
-    display:grid;
-
-    grid-template-columns:
-        repeat(2, 1fr);
-
-    gap:24px;
-
+.project-section + .project-section {
+    margin-top: 64px;
 }
 
-@media(max-width:900px) {
+.section-header {
+    margin-bottom: 20px;
 
-    .project-grid {
-
-        grid-template-columns:1fr;
-
+    h2 {
+        margin: 0 0 6px;
+        font-size: 1.75rem;
     }
 
+    .count {
+        margin-left: 6px;
+        color: var(--accent-orange);
+        font-size: 1rem;
+        font-weight: 600;
+        vertical-align: super;
+    }
+
+    p {
+        margin: 0;
+        color: var(--text-secondary);
+    }
+}
+
+// Bento grid: 4 columns of fixed-height rows; tile size comes from Project.tile.
+.bento {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 200px;
+    grid-auto-flow: dense;
+    gap: 16px;
+}
+
+.tile-large {
+    grid-column: span 2;
+    grid-row: span 2;
+}
+
+.tile-wide {
+    grid-column: span 2;
+}
+
+.tile-tall {
+    grid-row: span 2;
+}
+
+@media (max-width: 900px) {
+    .bento {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .bento {
+        grid-template-columns: 1fr;
+        grid-auto-rows: 230px;
+    }
+
+    .tile-large,
+    .tile-wide,
+    .tile-tall {
+        grid-column: auto;
+        grid-row: auto;
+    }
+
+    .tile-large {
+        grid-row: span 2;
+    }
 }

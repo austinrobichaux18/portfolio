@@ -1,6 +1,19 @@
 import { projects } from './projects';
+import { projectSections } from './project-sections';
 
 describe('projects data', () => {
+
+  it('puts every project in exactly one /projects section', () => {
+    const listed = projectSections.flatMap((section) => section.projectIds);
+    expect(new Set(listed).size).toBe(listed.length);
+    expect([...listed].sort()).toEqual(projects.map((project) => project.id).sort());
+  });
+
+  it('gives every project a site-relative webp tile image', () => {
+    for (const project of projects) {
+      expect(project.image, project.id).toMatch(/^\/images\/.+\.webp$/);
+    }
+  });
 
   it('has a non-empty id and title for every project', () => {
     for (const project of projects) {

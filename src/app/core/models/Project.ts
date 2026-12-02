@@ -10,7 +10,11 @@ export interface Project {
 
     tags: string[];
 
+    /** Tile picture on /projects (site-relative webp). */
     image?: string;
+
+    /** Bento tile size on /projects: large = 2x2, wide = 2x1, tall = 1x2; omitted = 1x1. */
+    tile?: 'large' | 'wide' | 'tall';
 
     status?: string;
 

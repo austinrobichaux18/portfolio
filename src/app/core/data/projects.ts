@@ -9,6 +9,10 @@ export const projects: Project[] = [
     {
         id: 'enterprise-platforms',
 
+        image: '/images/projects/tiles/enterprise-platforms.webp',
+
+        tile: 'wide',
+
         title: 'Enterprise Software Platforms',
 
         description:
@@ -94,6 +98,10 @@ export const projects: Project[] = [
 
     {
         id: 'hexing',
+
+        image: '/images/games/hexing-board.webp',
+
+        tile: 'large',
 
         title: 'Hexing',
 
@@ -202,6 +210,8 @@ export const projects: Project[] = [
     {
         id: 'taskbar',
 
+        image: '/images/games/taskbar-village.webp',
+
         title: 'Taskbar (working title)',
 
         description:
@@ -287,6 +297,8 @@ export const projects: Project[] = [
     {
         id: 'qwonks',
 
+        image: '/images/games/qwonks-round.webp',
+
         title: 'Qwonks',
 
         description:
@@ -366,6 +378,10 @@ export const projects: Project[] = [
 
     {
         id: 'manga-reader',
+
+        image: '/images/projects/manga-reader/manga-library.webp',
+
+        tile: 'tall',
 
         title: 'Manga Reader',
 
@@ -456,6 +472,10 @@ export const projects: Project[] = [
 
     {
         id: 'sleepfan',
+
+        image: '/images/projects/sleepfan/sleepfan-sounds.webp',
+
+        tile: 'tall',
 
         title: 'SleepFan',
 
@@ -550,6 +570,8 @@ export const projects: Project[] = [
     {
         id: 'wordle-solver',
 
+        image: '/images/projects/tiles/wordle-solver.webp',
+
         title: 'Wordle Solver',
 
         description:
@@ -616,6 +638,8 @@ export const projects: Project[] = [
 
     {
         id: 'quiz',
+
+        image: '/images/projects/tiles/quiz.webp',
 
         title: 'Quiz',
 
@@ -696,6 +720,8 @@ export const projects: Project[] = [
     {
         id: 'localflix',
 
+        image: '/images/projects/tiles/localflix.webp',
+
         title: 'LocalFlix',
 
         description:
@@ -775,6 +801,10 @@ export const projects: Project[] = [
     {
         id: 'kana',
 
+        image: '/images/projects/tiles/kana.webp',
+
+        tile: 'wide',
+
         title: 'Japanese Kana Trainer',
 
         description:
@@ -853,6 +883,10 @@ export const projects: Project[] = [
 
     {
         id: 'investment-calculator',
+
+        image: '/images/projects/tiles/investment-calculator.webp',
+
+        tile: 'wide',
 
         title: 'Investment Calculator',
 
@@ -948,6 +982,10 @@ export const projects: Project[] = [
     {
         id: 'us-career-data',
 
+        image: '/images/projects/tiles/us-career-data.webp',
+
+        tile: 'wide',
+
         title: 'US Career Data',
 
         description:
@@ -1032,6 +1070,10 @@ export const projects: Project[] = [
     {
         id: 'japanese-phrase-cards',
 
+        image: '/images/projects/tiles/japanese-phrase-cards.webp',
+
+        tile: 'wide',
+
         title: 'Japanese Travel Phrase Cards',
 
         description:
@@ -1092,6 +1134,8 @@ export const projects: Project[] = [
 
     {
         id: 'japanese-how-to-start',
+
+        image: '/images/projects/tiles/japanese-how-to-start.webp',
 
         title: 'Japanese: How to Start',
 
@@ -1154,6 +1198,8 @@ export const projects: Project[] = [
     {
         id: 'learning-resources',
 
+        image: '/images/projects/tiles/learning-resources.webp',
+
         title: 'Japanese Learning Resources',
 
         description:
@@ -1215,6 +1261,10 @@ export const projects: Project[] = [
     {
         id: 'grammar',
 
+        image: '/images/projects/tiles/grammar.webp',
+
+        tile: 'wide',
+
         title: 'Japanese Grammar',
 
         description:
@@ -1275,6 +1325,8 @@ export const projects: Project[] = [
 
     {
         id: 'reference-charts',
+
+        image: '/images/projects/tiles/reference-charts.webp',
 
         title: 'Japanese Reference Charts',
 
@@ -1342,6 +1394,8 @@ export const projects: Project[] = [
 
     {
         id: 'music-note-trainer',
+
+        image: '/images/projects/tiles/music-note-trainer.webp',
 
         title: 'Music Note Trainer',
 
@@ -1423,6 +1477,8 @@ export const projects: Project[] = [
     {
         id: 'morse-code',
 
+        image: '/images/projects/tiles/morse-code.webp',
+
         title: 'Morse Code Trainer',
 
         description:
@@ -1503,6 +1559,8 @@ export const projects: Project[] = [
     {
         id: 'python-for-csharp',
 
+        image: '/images/projects/tiles/python-for-csharp.webp',
+
         title: 'Python for C# Devs',
 
         description:
@@ -1564,6 +1622,8 @@ export const projects: Project[] = [
     {
 
         id: 'my-kitchen',
+
+        image: '/images/projects/tiles/my-kitchen.webp',
 
         title: 'My Kitchen',
 

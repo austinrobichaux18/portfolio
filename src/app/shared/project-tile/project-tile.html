@@ -1,0 +1,23 @@
+<ng-template #body>
+    @if (project.image) {
+        <img [src]="project.image" alt="" loading="lazy" decoding="async" />
+    }
+
+    @if (project.status) {
+        <span class="status">{{ project.status }}</span>
+    }
+
+    <div class="text">
+        <h3>{{ project.title }}</h3>
+        <p class="meta">{{ meta }}</p>
+        <p class="description">{{ project.description }}</p>
+    </div>
+</ng-template>
+
+@if (!project.link) {
+    <div class="tile"><ng-container [ngTemplateOutlet]="body" /></div>
+} @else if (isExternalLink) {
+    <a class="tile" [href]="project.link" target="_blank" rel="noopener"><ng-container [ngTemplateOutlet]="body" /></a>
+} @else {
+    <a class="tile" [routerLink]="project.link"><ng-container [ngTemplateOutlet]="body" /></a>
+}
