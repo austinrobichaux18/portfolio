@@ -48,7 +48,6 @@ interface RoundResult {
   correct: boolean;
   good: boolean;
   ms: number;
-  timedOut: boolean;
   /** Type mode: what the learner pressed. */
   typed?: string;
 }
@@ -97,7 +96,7 @@ export class MorseCode {
   protected readonly loopChar = signal<string | null>(null);
   protected readonly loopRevealed = signal(false);
   protected readonly looping = signal(false);
-  /** A typed or timed-out answer is on screen; the drill waits for Space/Enter or Next. */
+  /** A typed answer is on screen; the drill waits for Space/Enter or Next. */
   protected readonly awaitingNext = signal(false);
   private readonly typeBox = viewChild<ElementRef<HTMLInputElement>>('typeBox');
   protected readonly confirmingReset = signal(false);
@@ -140,7 +139,6 @@ export class MorseCode {
   private toneEndAt = 0;
   /** Self mode: reveal time, held until the learner grades. */
   private pendingMs = 0;
-  private limitTimer: ReturnType<typeof setTimeout> | null = null;
   /** Bumped by every new round or screen change; stale async steps check it and bail. */
   private run = 0;
   private wakeLock: WakeLockSentinel | null = null;
@@ -352,7 +350,6 @@ export class MorseCode {
 
   private async nextRound(): Promise<void> {
     const token = ++this.run;
-    this.clearLimitTimer();
     this.awaitingNext.set(false);
     const s = this.settings();
     const char = pickNextChar(
@@ -370,8 +367,8 @@ export class MorseCode {
     const finished = await this.audio.play(morseChar(char).code, s.wpm, s.toneHz);
     if (!finished || token !== this.run || this.phase() !== 'playing') return;
     this.phase.set('waiting');
+    // No timer: the "?" waits for an answer. Slower than the time limit just isn't "good".
     this.toneEndAt = performance.now();
-    this.limitTimer = setTimeout(() => this.timeUp(token), s.timeLimitMs);
   }
 
   /** Time since the tone ended; 0 if answered while it was still sounding. */
@@ -382,7 +379,6 @@ export class MorseCode {
   protected reveal(): void {
     if (this.phase() === 'revealed' || this.settings().mode !== 'self') return;
     const ms = this.elapsed();
-    this.clearLimitTimer();
     this.phase.set('revealed');
     this.pendingMs = ms;
     this.sayCurrent();
@@ -390,7 +386,7 @@ export class MorseCode {
 
   protected async grade(correct: boolean): Promise<void> {
     if (this.phase() !== 'revealed' || this.result()) return;
-    this.record(correct, this.pendingMs, false);
+    this.record(correct, this.pendingMs);
     const token = this.run;
     if ((await this.audio.wait(NEXT_DELAY_MS)) && token === this.run) void this.nextRound();
   }
@@ -400,25 +396,17 @@ export class MorseCode {
     const current = this.current();
     if (!current) return;
     const ms = this.elapsed();
-    this.clearLimitTimer();
     this.phase.set('revealed');
     const correct = char === current;
-    this.record(correct, ms, false, char);
+    this.record(correct, ms, char);
     this.sayCurrent();
     this.awaitingNext.set(true);
   }
 
-  private async timeUp(token: number): Promise<void> {
-    if (token !== this.run || this.phase() !== 'waiting') return;
-    this.phase.set('revealed');
-    this.record(false, this.settings().timeLimitMs, true);
-    this.sayCurrent();
-    this.awaitingNext.set(true);
-  }
-
+  /** Plays the current character again, while you're still guessing or after the answer. */
   protected replay(): void {
     const char = this.current();
-    if (this.phase() !== 'revealed' || !char) return;
+    if (this.phase() === 'playing' || !char) return;
     const s = this.settings();
     void this.audio.play(morseChar(char).code, s.wpm, s.toneHz);
   }
@@ -432,7 +420,7 @@ export class MorseCode {
     setTimeout(() => this.typeBox()?.nativeElement.focus());
   }
 
-  /** Type box keys: a character answers, Space pauses, Esc ends. */
+  /** Type box keys: a character answers, Space replays (or moves on after an answer), Esc ends. */
   protected onTypeKey(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const upper = event.key.toUpperCase();
@@ -440,7 +428,7 @@ export class MorseCode {
       this.endSession();
     } else if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
-      this.next();
+      this.spaceOrEnter(event.key);
     } else if (event.key.length === 1) {
       event.preventDefault();
       if (upper === 'R' && this.awaitingNext()) this.replay();
@@ -461,10 +449,16 @@ export class MorseCode {
     if (char && this.settings().voice) void this.audio.speak(morseChar(char).spoken);
   }
 
-  private record(correct: boolean, ms: number, timedOut: boolean, typed?: string): void {
+  /** Space replays while guessing; after a typed answer Space or Enter moves on. */
+  private spaceOrEnter(key: string): void {
+    if (this.awaitingNext()) this.next();
+    else if (key === ' ') this.replay();
+  }
+
+  private record(correct: boolean, ms: number, typed?: string): void {
     const char = this.current();
     if (!char) return;
-    const good = correct && !timedOut && ms <= this.settings().timeLimitMs;
+    const good = correct && ms <= this.settings().timeLimitMs;
     const entry: MorseAnswer = { char, correct, good, ms, at: Date.now() };
     this.stats.update((s) => addToStats(s, entry));
     saveStats(this.stats());
@@ -473,7 +467,7 @@ export class MorseCode {
       log: [...this.progress().log, entry].slice(-LOG_CAP),
     });
     this.sessionLog.update((log) => [...log, entry]);
-    this.result.set({ correct, good, ms, timedOut, typed });
+    this.result.set({ correct, good, ms, typed });
   }
 
   // ----- plumbing -----
@@ -485,15 +479,9 @@ export class MorseCode {
   /** Stops sound and every pending step. */
   private halt(): void {
     this.run++;
-    this.clearLimitTimer();
     this.audio.stop();
     this.looping.set(false);
     this.awaitingNext.set(false);
-  }
-
-  private clearLimitTimer(): void {
-    if (this.limitTimer) clearTimeout(this.limitTimer);
-    this.limitTimer = null;
   }
 
   private keepAwake(): void {
@@ -536,9 +524,9 @@ export class MorseCode {
     }
     if (view !== 'drill') return;
 
-    if ((key === ' ' || key === 'Enter') && this.awaitingNext()) {
+    if (key === ' ' || (key === 'Enter' && this.awaitingNext())) {
       event.preventDefault();
-      this.next();
+      this.spaceOrEnter(key);
       return;
     }
     if (this.settings().mode === 'type') {

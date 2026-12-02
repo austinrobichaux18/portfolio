@@ -104,15 +104,22 @@ describe('MorseCode', () => {
     expect(c['result']()).toMatchObject({ correct: false, good: false, typed: wrong });
   });
 
-  it('counts running out of time as a miss', async () => {
+  it('keeps waiting past the time limit; a late right answer counts as slow', async () => {
     await create();
     vi.useFakeTimers();
     try {
       c['startDrill']();
       await vi.advanceTimersByTimeAsync(0);
       expect(c['phase']()).toBe('waiting');
-      await vi.advanceTimersByTimeAsync(2000);
-      expect(c['result']()).toMatchObject({ timedOut: true, good: false });
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(c['phase']()).toBe('waiting');
+      expect(c['result']()).toBeNull();
+      const play = vi.spyOn(fakeAudio, 'play');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+      expect(play).toHaveBeenCalledTimes(1);
+      play.mockRestore();
+      void c['answer'](c['current']());
+      expect(c['result']()).toMatchObject({ correct: true, good: false });
     } finally {
       vi.useRealTimers();
     }

@@ -207,7 +207,8 @@
           }
           <p class="hint">
             On iPhone the silent switch mutes this page. Keys: Enter reveal, J/→ got it, F/← missed,
-            R replay, Space/Enter next, Esc end. In typing mode just press the character.
+            Space replay, R replay after the answer, Space/Enter next, Esc end. In typing mode just
+            press the character.
           </p>
         </details>
       </div>
@@ -316,9 +317,7 @@
           }
           @if (result(); as r) {
             <p class="verdict" [class.good]="r.good" [class.bad]="!r.good">
-              @if (r.timedOut) {
-                Too slow, counted as a miss
-              } @else if (!r.correct) {
+              @if (!r.correct) {
                 Missed{{ r.typed ? ' (you pressed ' + r.typed + ')' : '' }}
               } @else if (!r.good) {
                 Right but slow ({{ (r.ms / 1000).toFixed(2) }}s)
@@ -342,6 +341,14 @@
           @if (settings().mode === 'self') {
             <button type="button" class="primary reveal" (click)="reveal()">Reveal (Enter)</button>
           }
+          <button
+            type="button"
+            class="link-btn"
+            [disabled]="phase() === 'playing'"
+            (click)="replay()"
+          >
+            Replay sound (Space)
+          </button>
         }
 
         @if (settings().mode === 'type') {
