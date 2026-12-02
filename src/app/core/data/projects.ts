@@ -455,6 +455,90 @@ export const projects: Project[] = [
     },
 
     {
+        id: 'sleepfan',
+
+        title: 'SleepFan',
+
+        description:
+            'A battery-light Android sleep-sound app in C# on .NET for Android: 19 fan, noise, machine and nature sounds that play all night with the screen locked, at about 1% battery per hour.',
+
+        tags: [
+            'C#',
+            '.NET for Android',
+            'Android',
+            'Audio',
+            'Mobile'
+        ],
+
+        status:
+            'In development',
+
+        result:
+            'Measured at about 1% battery per hour on a OnePlus Nord N20 with the screen off; the app\'s own process uses about 0.1 s of CPU per hour of playback.',
+
+        link: '/projects/sleepfan',
+
+        overview: [
+            'SleepFan is an Android app that plays fan, brown-noise, machine and nature sounds to sleep to. One screen: a now-playing card with a big play button, a grid of sound tiles and a volume slider. Sound keeps playing with the phone locked and after the app is swiped away, until it is stopped from the app, the notification or the lock screen.',
+            'The number one rule was low battery use with the screen off, so every playback choice was measured on the phone with adb before it was kept. There are no network, analytics or ads, and no sleep timer by design.',
+            'As the sole developer I own the design, the sound generator, the Android playback service and the battery measurements.'
+        ],
+
+        myRole:
+            'Sole developer responsible for app architecture, procedural audio generation, Android playback and media integration, UI, and on-device battery profiling.',
+
+        technicalChallenges: [
+            {
+                title: 'Seamless Loops Without Live Synthesis',
+                description:
+                    'Generating noise in real time would keep the CPU busy all night, so each sound is a pre-rendered 60 s loop at the phone\'s native 48 kHz. The noise is rendered 2 s past the end and that tail is folded onto the start with an equal-power crossfade, so the seam is inaudible and the level never dips. Tones and swells use whole-number frequencies so they repeat exactly and are never crossfaded against themselves, and every loop is normalized to the same loudness so switching sounds doesn\'t jump in volume.'
+            },
+            {
+                title: 'Choosing the Player by Measurement',
+                description:
+                    'Compressed-audio offload looked cheapest on paper, but logcat and AudioManager showed this phone never offloads, so decoding AAC was pure cost: 13.7 s of CPU per minute with MediaPlayer against 4.9 s for a static-mode AudioTrack holding raw PCM with loop points set to repeat forever. The AudioTrack won, Media3 was removed, and the loop points also make the seam sample-exact.'
+            },
+            {
+                title: 'Surviving the Phone\'s Background Killer',
+                description:
+                    'The app runs as a mediaPlayback foreground service with a MediaSession and MediaStyle notification for lock-screen controls. On-device logs showed the vendor\'s battery cleaner kills playback at media volume 0 after five minutes but leaves audible playback alone, so the app needs no battery-optimization exemption and holds no wake lock of its own.'
+            },
+            {
+                title: 'Fast First Play',
+                description:
+                    'Loops are rendered on the phone and cached as PCM, so the APK ships no generated audio. Renders run one at a time behind a gate, and tapping past a sound cancels its render, so taps always feel instant. Nature recordings (CC0 and credited CC BY files) ship as OGG cut to their loop on the PC without re-encoding, and are decoded with NVorbis, which was about 15x faster on the phone than the platform decoder\'s per-packet IPC.'
+            }
+        ],
+
+        architecture: [
+            '.NET 10 for Android (API 26+, no MAUI)',
+            'Static AudioTrack PCM Loops',
+            'Foreground Service + MediaSession',
+            'Engine-Free .NET Sound Generator',
+            'adb batterystats Profiling'
+        ],
+
+        deepDive: [
+            {
+                title: 'Why Not MAUI',
+                description:
+                    'It is one screen, so MAUI\'s layers would only add startup time and APK size. The app uses Android views and services directly from C#, sharing the same .NET toolchain as Manga Reader.'
+            },
+            {
+                title: 'Testing',
+                description:
+                    'The sound catalog and the loop generator live in a plain .NET library with xUnit tests that check the seam step, the loudness, and that the crossfade middle holds level. A PC tool renders every loop to WAV plus a three-times-repeated preview for listening to the seam.'
+            },
+            {
+                title: 'Battery Method',
+                description:
+                    'Each playback change gets a screen-off run: reset batterystats, lock the phone for a set time, then read CPU time and wake locks per process, plus a quick /proc CPU-tick comparison for A/B tests. The hour-long run measured about 1.0-1.2% per hour, with almost all the cost in the system audio mixer every audio app pays.'
+            }
+        ]
+
+    },
+
+    {
         id: 'wordle-solver',
 
         title: 'Wordle Solver',
