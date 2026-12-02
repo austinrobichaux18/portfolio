@@ -599,6 +599,81 @@ button {
   letter-spacing: 0.08em;
 }
 
+.action-slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+}
+
+// Height reserved for every row, so answers never push the layout around.
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: calc(var(--rows) * 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.history-row {
+  display: grid;
+  grid-template-columns: 2ch 7ch 1fr auto;
+  gap: 12px;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-left: 3px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.95rem;
+
+  &:first-child {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  &.good {
+    border-left-color: $good;
+  }
+
+  &.bad {
+    border-left-color: $bad;
+  }
+}
+
+.h-char {
+  font-weight: 700;
+}
+
+.h-code {
+  color: $muted;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.h-verdict {
+  color: $muted;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .good & {
+    color: $good;
+  }
+
+  .bad & {
+    color: $bad;
+  }
+}
+
+.h-time {
+  color: $muted;
+  font-variant-numeric: tabular-nums;
+}
+
 .drill-actions {
   display: flex;
   flex-wrap: wrap;

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MorseAnswer } from '../../core/models/MorseStats';
-import { MorseCode, summarise } from './morse-code';
+import { HISTORY_ROWS, MorseCode, summarise } from './morse-code';
 import { MorseAudio } from './morse-audio';
 import { addToStats } from './morse-readiness';
 
@@ -54,26 +54,25 @@ describe('MorseCode', () => {
     expect(fixture.nativeElement.querySelector('input.type-box')).not.toBeNull();
   });
 
-  it('waits on a typed answer until Space moves on', async () => {
+  it('a typed answer goes into history and the next sound starts at once; the view stays put', async () => {
     await create();
-    vi.useFakeTimers();
-    try {
-      c['startDrill']();
-      await vi.advanceTimersByTimeAsync(0);
-      void c['answer'](c['current']());
-      await vi.advanceTimersByTimeAsync(10000);
-      expect(c['phase']()).toBe('revealed');
-      expect(c['sessionLog']().length).toBe(1);
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
-      await vi.advanceTimersByTimeAsync(0);
-      expect(c['result']()).toBeNull();
-      expect(c['awaitingNext']()).toBe(false);
-    } finally {
-      vi.useRealTimers();
-    }
+    c['startDrill']();
+    await flush();
+    fixture.detectChanges();
+    const first = c['current']();
+    const play = vi.spyOn(fakeAudio, 'play');
+    void c['answer'](first);
+    expect(play).toHaveBeenCalledTimes(1); // next round already playing, no wait
+    play.mockRestore();
+    await flush();
+    fixture.detectChanges();
+    expect(c['history']()[0]).toMatchObject({ char: first, correct: true, good: true });
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.big-char')!.textContent).toContain('?');
+    expect(el.querySelector('.history-row .h-char')!.textContent).toContain(first);
   });
 
-  it('self-grades a round: reveal, then grade records a good answer', async () => {
+  it('self-grades a round: reveal puts the letter in history, grade records it', async () => {
     localStorage.setItem('other-modules-morse:settings', JSON.stringify({ mode: 'self' }));
     await create();
     c['startDrill']();
@@ -83,46 +82,56 @@ describe('MorseCode', () => {
     c['reveal']();
     expect(c['phase']()).toBe('revealed');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.big-code').textContent).toContain(
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.big-char')!.textContent).toContain('?');
+    expect(el.querySelector('.history-row .h-code')!.textContent).toContain(
       char === 'K' ? '−•−' : '−−',
     );
-    // grade() then waits for the next round, which the fake audio never finishes.
-    void c['grade'](true);
-    expect(c['sessionLog']().length).toBe(1);
+    c['grade'](true);
+    expect(c['history']().length).toBe(1);
+    expect(c['history']()[0].pending).toBeFalsy();
     expect(c['sessionLog']()[0]).toMatchObject({ char, correct: true, good: true });
     expect(c['stats']()[char].attempts).toBe(1);
     expect(JSON.parse(localStorage.getItem('other-modules-morse:progress')!).log.length).toBe(1);
   });
 
   it('typing the wrong character records a miss', async () => {
-    localStorage.setItem('other-modules-morse:settings', JSON.stringify({ mode: 'type' }));
     await create();
     c['startDrill']();
     await flush();
     const wrong = c['current']() === 'K' ? 'M' : 'K';
     await Promise.race([c['answer'](wrong), flush()]);
-    expect(c['result']()).toMatchObject({ correct: false, good: false, typed: wrong });
+    expect(c['history']()[0]).toMatchObject({ correct: false, good: false, typed: wrong });
   });
 
-  it('keeps waiting past the time limit; a late right answer counts as slow', async () => {
+  it('keeps waiting past the time limit; Space replays; a late right answer counts as slow', async () => {
     await create();
     vi.useFakeTimers();
     try {
       c['startDrill']();
       await vi.advanceTimersByTimeAsync(0);
-      expect(c['phase']()).toBe('waiting');
       await vi.advanceTimersByTimeAsync(5000);
       expect(c['phase']()).toBe('waiting');
-      expect(c['result']()).toBeNull();
+      expect(c['history']()).toEqual([]);
       const play = vi.spyOn(fakeAudio, 'play');
       document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
       expect(play).toHaveBeenCalledTimes(1);
       play.mockRestore();
       void c['answer'](c['current']());
-      expect(c['result']()).toMatchObject({ correct: true, good: false });
+      expect(c['history']()[0]).toMatchObject({ correct: true, good: false });
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('keeps at most HISTORY_ROWS rows', async () => {
+    await create();
+    c['startDrill']();
+    for (let i = 0; i < HISTORY_ROWS + 3; i++) {
+      await flush();
+      void c['answer'](c['current']());
+    }
+    expect(c['history']().length).toBe(HISTORY_ROWS);
   });
 
   it('offers the next character once the gate passes, and adding it opens Learn', async () => {

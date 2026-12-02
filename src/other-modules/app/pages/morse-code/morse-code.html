@@ -206,9 +206,8 @@
             </div>
           }
           <p class="hint">
-            On iPhone the silent switch mutes this page. Keys: Enter reveal, J/→ got it, F/← missed,
-            Space replay, R replay after the answer, Space/Enter next, Esc end. In typing mode just
-            press the character.
+            On iPhone the silent switch mutes this page. Keys: Space replay, Esc end. Typing mode:
+            just press the character. Self-grade: Enter reveal, J/→ got it, F/← missed.
           </p>
         </details>
       </div>
@@ -304,51 +303,31 @@
           <span class="row-label">{{ sessionLog().length }} answered</span>
         </div>
 
-        @if (phase() === 'revealed') {
-          <div
-            class="big-char"
-            [class.good]="result()?.good"
-            [class.bad]="result() && !result()!.good"
-          >
-            {{ current() }}
-          </div>
-          @if (current(); as ch) {
-            <div class="big-code">{{ code(ch) }}</div>
-          }
-          @if (result(); as r) {
-            <p class="verdict" [class.good]="r.good" [class.bad]="!r.good">
-              @if (!r.correct) {
-                Missed{{ r.typed ? ' (you pressed ' + r.typed + ')' : '' }}
-              } @else if (!r.good) {
-                Right but slow ({{ (r.ms / 1000).toFixed(2) }}s)
-              } @else {
-                {{ r.ms < instantMs ? 'Instant' : 'Good' }} · {{ (r.ms / 1000).toFixed(2) }}s
-              }
-            </p>
-            @if (awaitingNext()) {
-              <button type="button" class="primary reveal" (click)="next()">Next (Space)</button>
-              <button type="button" class="link-btn" (click)="replay()">Replay sound (R)</button>
+        <div class="big-char hidden-char" [class.pulse]="phase() === 'playing'">?</div>
+        <button
+          type="button"
+          class="link-btn"
+          [disabled]="phase() === 'playing'"
+          (click)="replay()"
+        >
+          Replay sound (Space)
+        </button>
+
+        @if (settings().mode === 'self') {
+          <div class="action-slot">
+            @if (phase() === 'revealed') {
+              <div class="grade-row">
+                <button type="button" class="grade miss" (click)="grade(false)">
+                  ✗ Missed (F)
+                </button>
+                <button type="button" class="grade hit" (click)="grade(true)">✓ Got it (J)</button>
+              </div>
+            } @else {
+              <button type="button" class="primary reveal" (click)="reveal()">
+                Reveal (Enter)
+              </button>
             }
-          } @else {
-            <div class="grade-row">
-              <button type="button" class="grade miss" (click)="grade(false)">✗ Missed</button>
-              <button type="button" class="grade hit" (click)="grade(true)">✓ Got it</button>
-            </div>
-            <button type="button" class="link-btn" (click)="replay()">Replay sound (R)</button>
-          }
-        } @else {
-          <div class="big-char hidden-char" [class.pulse]="phase() === 'playing'">?</div>
-          @if (settings().mode === 'self') {
-            <button type="button" class="primary reveal" (click)="reveal()">Reveal (Enter)</button>
-          }
-          <button
-            type="button"
-            class="link-btn"
-            [disabled]="phase() === 'playing'"
-            (click)="replay()"
-          >
-            Replay sound (Space)
-          </button>
+          </div>
         }
 
         @if (settings().mode === 'type') {
@@ -363,24 +342,43 @@
             autocapitalize="characters"
             spellcheck="false"
             placeholder="Type the letter"
-            [value]="phase() === 'revealed' ? (result()?.typed ?? '') : ''"
             (keydown)="onTypeKey($event)"
             (input)="onTypeInput($event)"
           />
           <div class="answer-grid">
             @for (char of active(); track char) {
-              <button
-                type="button"
-                class="answer-key"
-                [disabled]="phase() === 'revealed'"
-                (click)="answer(char)"
-              >
+              <button type="button" class="answer-key" (click)="answer(char)">
                 <span>{{ char }}</span>
                 <span class="key-code">{{ code(char) }}</span>
               </button>
             }
           </div>
         }
+
+        <ol class="history" [style.--rows]="historyRows" aria-label="Recent answers">
+          @for (h of history(); track h.id) {
+            <li
+              class="history-row"
+              [class.good]="!h.pending && h.good"
+              [class.bad]="!h.pending && !h.good"
+            >
+              <span class="h-char">{{ h.char }}</span>
+              <span class="h-code">{{ code(h.char) }}</span>
+              <span class="h-verdict">
+                @if (h.pending) {
+                  grade it
+                } @else if (!h.correct) {
+                  missed{{ h.typed ? ' · you typed ' + h.typed : '' }}
+                } @else if (!h.good) {
+                  slow
+                } @else {
+                  {{ h.ms < instantMs ? 'instant' : 'good' }}
+                }
+              </span>
+              <span class="h-time">{{ (h.ms / 1000).toFixed(2) }}s</span>
+            </li>
+          }
+        </ol>
 
         <div class="drill-actions">
           <button type="button" class="ghost" (click)="endSession()">End session (Esc)</button>

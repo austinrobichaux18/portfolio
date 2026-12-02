@@ -44,17 +44,23 @@ import {
 type ViewState = 'setup' | 'learn' | 'drill' | 'listen' | 'results';
 type DrillPhase = 'playing' | 'waiting' | 'revealed';
 
-interface RoundResult {
+/** One answered (or, in self mode, revealed but ungraded) round in the drill's history list. */
+interface HistoryRow {
+  id: number;
+  char: string;
   correct: boolean;
   good: boolean;
   ms: number;
   /** Type mode: what the learner pressed. */
   typed?: string;
+  /** Self mode: revealed, waiting for a grade. */
+  pending?: boolean;
 }
 
 /** Answers faster than this are "instant" (plan: just above the 600 ms ICR target). */
 export const INSTANT_MS = 1000;
-const NEXT_DELAY_MS = 400;
+/** Rows kept in the drill's history list (its height is reserved so nothing shifts). */
+export const HISTORY_ROWS = 8;
 const LEARN_LOOPS = 15;
 
 @Component({
@@ -90,14 +96,15 @@ export class MorseCode {
   protected readonly viewState = signal<ViewState>('setup');
   protected readonly phase = signal<DrillPhase>('playing');
   protected readonly current = signal<string | null>(null);
-  protected readonly result = signal<RoundResult | null>(null);
+  /** Newest first. The drill view itself never changes; answers land here. */
+  protected readonly history = signal<HistoryRow[]>([]);
+  protected readonly historyRows = HISTORY_ROWS;
+  private historyId = 0;
   protected readonly sessionLog = signal<MorseAnswer[]>([]);
   protected readonly offerDismissed = signal(false);
   protected readonly loopChar = signal<string | null>(null);
   protected readonly loopRevealed = signal(false);
   protected readonly looping = signal(false);
-  /** A typed answer is on screen; the drill waits for Space/Enter or Next. */
-  protected readonly awaitingNext = signal(false);
   private readonly typeBox = viewChild<ElementRef<HTMLInputElement>>('typeBox');
   protected readonly confirmingReset = signal(false);
 
@@ -315,6 +322,7 @@ export class MorseCode {
     this.halt();
     this.audio.unlock();
     this.sessionLog.set([]);
+    this.history.set([]);
     this.offerDismissed.set(false);
     this.current.set(null);
     this.viewState.set('drill');
@@ -343,14 +351,9 @@ export class MorseCode {
     this.viewState.set('setup');
   }
 
-  /** Moves on from a shown answer. Nothing advances on a timer, so the drill never needs a pause. */
-  protected next(): void {
-    if (this.viewState() === 'drill' && this.awaitingNext()) void this.nextRound();
-  }
-
   private async nextRound(): Promise<void> {
     const token = ++this.run;
-    this.awaitingNext.set(false);
+    this.audio.stop();
     const s = this.settings();
     const char = pickNextChar(
       this.active(),
@@ -361,7 +364,6 @@ export class MorseCode {
       Date.now(),
     );
     this.current.set(char);
-    this.result.set(null);
     this.phase.set('playing');
     this.focusTypeBox();
     const finished = await this.audio.play(morseChar(char).code, s.wpm, s.toneHz);
@@ -376,34 +378,42 @@ export class MorseCode {
     return this.phase() === 'waiting' ? Math.round(performance.now() - this.toneEndAt) : 0;
   }
 
+  /** Self mode: the letter goes into the history list (not the main view) and waits for a grade. */
   protected reveal(): void {
-    if (this.phase() === 'revealed' || this.settings().mode !== 'self') return;
-    const ms = this.elapsed();
+    const char = this.current();
+    if (!char || this.phase() === 'revealed' || this.settings().mode !== 'self') return;
+    this.pendingMs = this.elapsed();
     this.phase.set('revealed');
-    this.pendingMs = ms;
+    this.pushHistory({ char, correct: false, good: false, ms: this.pendingMs, pending: true });
     this.sayCurrent();
   }
 
-  protected async grade(correct: boolean): Promise<void> {
-    if (this.phase() !== 'revealed' || this.result()) return;
+  protected grade(correct: boolean): void {
+    if (this.phase() !== 'revealed' || this.settings().mode !== 'self') return;
     this.record(correct, this.pendingMs);
-    const token = this.run;
-    if ((await this.audio.wait(NEXT_DELAY_MS)) && token === this.run) void this.nextRound();
+    void this.nextRound();
   }
 
+  /**
+   * Type mode: grade and roll straight into the next sound. A miss first lets the voice say the
+   * right letter (if voice is on), so the next tone doesn't talk over it.
+   */
   protected async answer(char: string): Promise<void> {
-    if (this.settings().mode !== 'type' || this.phase() === 'revealed') return;
     const current = this.current();
-    if (!current) return;
+    if (!current || this.settings().mode !== 'type' || this.phase() === 'revealed') return;
     const ms = this.elapsed();
-    this.phase.set('revealed');
+    this.phase.set('revealed'); // locks out a second answer until the next sound starts
     const correct = char === current;
     this.record(correct, ms, char);
-    this.sayCurrent();
-    this.awaitingNext.set(true);
+    const token = this.run;
+    if (!correct && this.settings().voice) {
+      await this.audio.speak(morseChar(current).spoken);
+      if (token !== this.run) return;
+    }
+    void this.nextRound();
   }
 
-  /** Plays the current character again, while you're still guessing or after the answer. */
+  /** Plays the current character again (Space), any time it isn't already sounding. */
   protected replay(): void {
     const char = this.current();
     if (this.phase() === 'playing' || !char) return;
@@ -420,19 +430,18 @@ export class MorseCode {
     setTimeout(() => this.typeBox()?.nativeElement.focus());
   }
 
-  /** Type box keys: a character answers, Space replays (or moves on after an answer), Esc ends. */
+  /** Type box keys: a character answers, Space replays, Esc ends. */
   protected onTypeKey(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const upper = event.key.toUpperCase();
     if (event.key === 'Escape') {
       this.endSession();
-    } else if (event.key === ' ' || event.key === 'Enter') {
+    } else if (event.key === ' ') {
       event.preventDefault();
-      this.spaceOrEnter(event.key);
+      this.replay();
     } else if (event.key.length === 1) {
       event.preventDefault();
-      if (upper === 'R' && this.awaitingNext()) this.replay();
-      else if (KOCH_ORDER.includes(upper)) void this.answer(upper);
+      if (KOCH_ORDER.includes(upper)) void this.answer(upper);
     }
   }
 
@@ -449,12 +458,6 @@ export class MorseCode {
     if (char && this.settings().voice) void this.audio.speak(morseChar(char).spoken);
   }
 
-  /** Space replays while guessing; after a typed answer Space or Enter moves on. */
-  private spaceOrEnter(key: string): void {
-    if (this.awaitingNext()) this.next();
-    else if (key === ' ') this.replay();
-  }
-
   private record(correct: boolean, ms: number, typed?: string): void {
     const char = this.current();
     if (!char) return;
@@ -467,7 +470,15 @@ export class MorseCode {
       log: [...this.progress().log, entry].slice(-LOG_CAP),
     });
     this.sessionLog.update((log) => [...log, entry]);
-    this.result.set({ correct, good, ms, typed });
+    this.pushHistory({ char, correct, good, ms, typed });
+  }
+
+  /** Adds a row on top, replacing a pending (revealed, ungraded) one. */
+  private pushHistory(row: Omit<HistoryRow, 'id'>): void {
+    this.history.update((rows) => [
+      { ...row, id: ++this.historyId },
+      ...rows.filter((r) => !r.pending).slice(0, HISTORY_ROWS - 1),
+    ]);
   }
 
   // ----- plumbing -----
@@ -481,7 +492,6 @@ export class MorseCode {
     this.run++;
     this.audio.stop();
     this.looping.set(false);
-    this.awaitingNext.set(false);
   }
 
   private keepAwake(): void {
@@ -524,15 +534,14 @@ export class MorseCode {
     }
     if (view !== 'drill') return;
 
-    if (key === ' ' || (key === 'Enter' && this.awaitingNext())) {
+    if (key === ' ') {
       event.preventDefault();
-      this.spaceOrEnter(key);
+      this.replay();
       return;
     }
     if (this.settings().mode === 'type') {
       const upper = key.toUpperCase();
-      if (upper === 'R' && this.awaitingNext()) this.replay();
-      else if (key.length === 1 && KOCH_ORDER.includes(upper)) {
+      if (key.length === 1 && KOCH_ORDER.includes(upper)) {
         event.preventDefault();
         void this.answer(upper);
       }
