@@ -1,6 +1,6 @@
-# Other Modules — Idea Backlog
+# Modules — Idea Backlog
 
-Ideas for new modules to add to Other Modules, captured here so they don't get lost
+Ideas for new modules to add to Modules, captured here so they don't get lost
 while we're heads-down on a different one. Not a commitment or a schedule — just a
 holding pen.
 

@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { OtherModulesHome } from './other-modules-home';
+import { ModulesHome } from './modules-home';
 
-describe('OtherModulesHome', () => {
-  let component: OtherModulesHome;
-  let fixture: ComponentFixture<OtherModulesHome>;
+describe('ModulesHome', () => {
+  let component: ModulesHome;
+  let fixture: ComponentFixture<ModulesHome>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OtherModulesHome],
+      imports: [ModulesHome],
       providers: [provideRouter([])],
     }).compileComponents();
-    fixture = TestBed.createComponent(OtherModulesHome);
+    fixture = TestBed.createComponent(ModulesHome);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

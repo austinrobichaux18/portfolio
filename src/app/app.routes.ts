@@ -1,5 +1,5 @@
-import { provideEnvironmentInitializer } from '@angular/core';
-import { Routes } from '@angular/router';
+import { inject, provideEnvironmentInitializer } from '@angular/core';
+import { Router, Routes, UrlSegment } from '@angular/router';
 import { registerOfflineCache } from '../other-modules/app/offline-cache';
 
 export const routes: Routes = [
@@ -54,10 +54,21 @@ export const routes: Routes = [
     },
 
     {
-        path: 'other-modules',
+        path: 'modules',
         providers: [provideEnvironmentInitializer(() => registerOfflineCache())],
         loadChildren: () =>
-            import('../other-modules/app/other-modules.routes').then((m) => m.routes)
+            import('../other-modules/app/modules.routes').then((m) => m.routes)
+    },
+    {
+        // Old name: /other-modules/<rest> -> /modules/<rest>, keeping query params (shared
+        // investment-calculator links) and fragment.
+        matcher: (segments: UrlSegment[]) =>
+            segments[0]?.path === 'other-modules' ? { consumed: segments } : null,
+        redirectTo: ({ url, queryParams, fragment }) =>
+            inject(Router).createUrlTree(['/modules', ...url.slice(1).map((s) => s.path)], {
+                queryParams,
+                fragment: fragment ?? undefined
+            })
     },
     {
         path: '**',

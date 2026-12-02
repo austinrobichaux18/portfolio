@@ -19,12 +19,12 @@ export class NavbarComponent {
   menuOpen = false;
 
   // Signal (not a plain subscription) so this zoneless app's change detection
-  // actually re-renders the navbar when the route crosses into /other-modules.
+  // actually re-renders the navbar when the route crosses into /modules.
   isOtherModules = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map((event) => event.urlAfterRedirects.startsWith('/other-modules')),
-      startWith(this.router.url.startsWith('/other-modules'))
+      map((event) => event.urlAfterRedirects.startsWith('/modules')),
+      startWith(this.router.url.startsWith('/modules'))
     )
   );
 

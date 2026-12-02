@@ -1,15 +1,15 @@
 # Austin Robichaux — Portfolio
 
-> Personal portfolio of Austin Robichaux, a software engineer: experience, project case studies, and a set of small self-contained web tools ("Other Modules").
+> Personal portfolio of Austin Robichaux, a software engineer: experience, project case studies, and a set of small self-contained web tools ("Modules").
 
 - [Projects](https://austinrobichaux.com/projects): case studies of work and side projects
 - [Experience](https://austinrobichaux.com/experience)
 - [Games](https://austinrobichaux.com/games): indie games under the 21 Goblins label (Hexing, Taskbar, Qwonks); case studies at /projects/hexing, /projects/taskbar, /projects/qwonks
-- [Other Modules](https://austinrobichaux.com/other-modules): standalone tools (investment calculator, kana trainer, career data, and more)
+- [Modules](https://austinrobichaux.com/modules): standalone tools (investment calculator, kana trainer, career data, and more)
 
 ## Investment Calculator
 
-https://austinrobichaux.com/other-modules/investment-calculator
+https://austinrobichaux.com/modules/investment-calculator
 
 Projects investment growth (starting amount + regular contributions, compounded), shows the result in today's dollars, and estimates a yearly retirement withdrawal. A household-budget widget estimates take-home pay and leftover money to invest.
 
@@ -17,7 +17,7 @@ Projects investment growth (starting amount + regular contributions, compounded)
 
 Every input can be set with a query parameter, so you can build a link that opens the calculator with a specific scenario. Only the parameters you include change; everything else uses its default. The page's "Copy Share Link" button produces the same format, and "Copy Summary for AI" copies the inputs and results as JSON.
 
-Example: https://austinrobichaux.com/other-modules/investment-calculator?startingAmount=25000&contribution=1500&interestRate=8&currentAge=35&goalAmount=2000000
+Example: https://austinrobichaux.com/modules/investment-calculator?startingAmount=25000&contribution=1500&interestRate=8&currentAge=35&goalAmount=2000000
 
 Numbers are plain (no $ or %; commas are fine). Percentages are whole numbers (8 = 8%).
 

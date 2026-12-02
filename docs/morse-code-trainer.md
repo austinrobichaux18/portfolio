@@ -1,12 +1,12 @@
 # Morse Code Trainer — plan and design rules
 
-Module at `/other-modules/morse-code`. Status (2026-12-01): **v1 on `master`; stages, character grid and reset history added 2026-12-01.**
+Module at `/modules/morse-code`. Status (2026-12-01): **v1 on `master`; stages, character grid and reset history added 2026-12-01.**
 
 ## Next steps (delete when done)
 
 1. The user plays it to judge feel and sound: the fixed drill view with history rows rolling straight into the next sound (rule 9), the type box, and codes under every letter.
 
-**Offline works (checked 2026-12-01):** production build served from `dist/portfolio/browser`, one visit to `/other-modules/morse-code`, then server stopped and Chrome set offline: the reload came entirely from the service worker (document, `main`, styles, lazy chunks) and a drill started. Speech still needs an installed OS voice offline. A scratch static server must `path.resolve` its root on Windows, or every request falls through to `index.html` and nothing renders.
+**Offline works (checked 2026-12-01):** production build served from `dist/portfolio/browser`, one visit to `/modules/morse-code`, then server stopped and Chrome set offline: the reload came entirely from the service worker (document, `main`, styles, lazy chunks) and a drill started. Speech still needs an installed OS voice offline. A scratch static server must `path.resolve` its root on Windows, or every request falls through to `index.html` and nothing renders.
 
 Headless checks: the scratch Chrome-protocol driver must stub `speechSynthesis` and `AudioContext`; `--mute-audio` does not silence the OS speech voice (user, 2026-12-01: "mute the site you're testing with").
 
@@ -77,9 +77,9 @@ The selector reuses the weighted-Laplace pattern from `note-selector.ts`, with t
 - Big thumb buttons: Reveal, then ✓ / ✗ side by side. Mobile layout rules from Phrase Cards apply (no horizontal scroll, works in landscape).
 - `AudioContext` is created and resumed on the first tap, as browsers require. On iOS the hardware silent switch mutes Web Audio; the setup screen shows a one-line note about it.
 - Wake Lock is held during a drill (same helper approach as Phrase Cards).
-- Works offline through the existing `/other-modules/` service worker. Tones are synthesised, so there are no audio files; voice depends on the device having one installed.
+- Works offline through the existing `/modules/` service worker. Tones are synthesised, so there are no audio files; voice depends on the device having one installed.
 
-## Files (follows the Other Modules blueprint)
+## Files (follows the Modules blueprint)
 
 - `core/models/MorseChar.ts`: `{ char, code, kochIndex, spoken, punctuation? }`.
 - `core/models/MorseStats.ts`: per character, `{ attempts, good, recent: {good, ms, at}[] }` (last 10), plus a session summary.
@@ -92,7 +92,7 @@ The selector reuses the weighted-Laplace pattern from `note-selector.ts`, with t
   - `morse-audio.ts`: thin Web Audio and speechSynthesis wrapper. The only untested file; it is mocked in the component spec.
   - `morse-code.ts/.html/.scss`: page with viewState `'setup' | 'learn' | 'drill' | 'listen' | 'results'`.
 - Specs: timing (PARIS = 50 dits at the given wpm; Farnsworth gaps), data (36 unique characters, valid codes, order complete), readiness (each gate condition, plus the post-unlock reset), selector (repeats allowed, run cap, new-character share, weighting), storage (round trip and corrupt-data fallback), and component create.
-- Registration: the `Module.ts` group, a `modules.ts` entry, the route in `other-modules.routes.ts`, and a case study in `src/app/core/data/projects.ts` (focus on the tech: Web Audio scheduling, the Koch gate, adaptive selection).
+- Registration: the `Module.ts` group, a `modules.ts` entry, the route in `modules.routes.ts`, and a case study in `src/app/core/data/projects.ts` (focus on the tech: Web Audio scheduling, the Koch gate, adaptive selection).
 
 ## Later (not in v1)
 

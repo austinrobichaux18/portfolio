@@ -4,8 +4,8 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./pages/other-modules-home/other-modules-home').then((m) => m.OtherModulesHome),
-    title: 'Other Modules | Austin Robichaux',
+      import('./pages/modules-home/modules-home').then((m) => m.ModulesHome),
+    title: 'Modules | Austin Robichaux',
   },
   {
     path: 'quiz',

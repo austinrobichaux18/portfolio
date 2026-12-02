@@ -19,14 +19,14 @@ export class App {
   private readonly analytics = inject(AnalyticsService);
 
   // Signal (not a plain subscription) so this zoneless app's change detection
-  // actually re-renders <main> when the route crosses into /other-modules.
-  // Also drives page-container--wide — all other-modules pages use the wider
-  // layout, and any future module added under /other-modules picks it up automatically.
+  // actually re-renders <main> when the route crosses into /modules.
+  // Also drives page-container--wide — all module pages use the wider
+  // layout, and any future module added under /modules picks it up automatically.
   isOtherModules = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map((event) => event.urlAfterRedirects.startsWith('/other-modules')),
-      startWith(this.router.url.startsWith('/other-modules')),
+      map((event) => event.urlAfterRedirects.startsWith('/modules')),
+      startWith(this.router.url.startsWith('/modules')),
     ),
   );
 

@@ -1,6 +1,6 @@
 # My Kitchen — Plan
 
-Recipe module for Other Modules. Route `my-kitchen`, group `Local Folder`.
+Recipe module for Modules. Route `my-kitchen`, group `Local Folder`.
 Planned 2026-10-12. Nothing built yet. Update this file as phases ship, and move ideas out of
 the "Later" sections once they're built so it doesn't describe things that already exist.
 
@@ -93,7 +93,7 @@ Targets the UI is built and tested against. "Action" = click, keypress, or paste
 | Options | Option groups inside a recipe: `pickOne` (swap, e.g. protein) or `pickAny` (add-ins, e.g. toppings). Each option has its own ingredients and steps, shown as its own section. **Rule:** options are small add-ons/swaps picked at cook time; a `parentId` fork is for a materially different dish (changes more than ~⅓ of the steps). |
 | Trust | `untested` (never cooked) → `tested` (cooked, kept) → `ours` (family-approved, adjustments folded in). Untested recipes show a badge and sort below tested ones by default. **Defaults:** imports start `untested` / Want to try. A typed-in recipe asks "Have we made this before?" (default yes) → `tested`, frequency picked right there, optional rough "last made". Entering 100 known family recipes must not bury them all as untested. |
 | Routing | Child routes with a shared `KitchenStateService` (open folder + loaded recipes): `my-kitchen` (library), `my-kitchen/new`, `my-kitchen/r/:id`, `my-kitchen/r/:id/edit`, `my-kitchen/r/:id/cook`. Back button and deep links work, components stay small. Deliberate break from the other modules' single-component `viewState` pattern, because this module has 5+ screens. |
-| Go-live | Route registered in v1a. Listed on the Other Modules home page and `/projects` after v1b (2026-10-12, moved up from v1d so it's easy to reach). Demo mode in v1d still matters: visitors without a folder or on Firefox/Safari only see the folder screen until then. |
+| Go-live | Route registered in v1a. Listed on the Modules home page and `/projects` after v1b (2026-10-12, moved up from v1d so it's easy to reach). Demo mode in v1d still matters: visitors without a folder or on Firefox/Safari only see the folder screen until then. |
 | Text round-trip | Editing text must never wipe per-line settings. On re-parse, each line is matched to its previous version by `raw` text and keeps its settings (`ingredientId`, overrides). Flags are visible in the text itself: `(optional)`, `[no-scale]`. Text stays the source of truth; model → text → model is lossless (tested). |
 | Missing options | Cook log entries may reference deleted options; show "(removed option)", never error, and the loader doesn't treat it as invalid. |
 | Recipe checks | On import and save, show warnings (never blocks): missing ingredients or steps, ingredient lines that didn't parse (shown next to their raw text), ingredients never mentioned in any step, steps mentioning something not listed, times that don't add up, steps over ~400 characters ("probably includes tips"). |
@@ -352,7 +352,7 @@ Each phase is usable on its own.
 - [x] `InMemoryKitchenStore` implementing the same interface, for specs and demo mode (all specs
       use it; CI never touches the File System Access API)
 - [x] `KitchenStateService`: open folder, loaded recipes, load errors; shared by the child routes
-- [x] Routes: `my-kitchen` child routes (see "Routing"); registered in `other-modules.routes.ts`
+- [x] Routes: `my-kitchen` child routes (see "Routing"); registered in `modules.routes.ts`
       (listed in `modules.ts` / `projects.ts` after v1b)
 - [x] `image-resize.ts`: ~1600px WebP + ~400px thumbnail via canvas; revoke object URLs when done
 - [x] Folder screen: unsupported-browser message, empty state for picking/creating the folder,

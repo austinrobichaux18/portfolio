@@ -3,7 +3,7 @@ export interface StartStepLink {
   label: string;
   /** External URL (opens in a new tab). Set this or `route`, not both. */
   url?: string;
-  /** Route inside this site, e.g. '/other-modules/kana'. */
+  /** Route inside this site, e.g. '/modules/kana'. */
   route?: string;
 }
 

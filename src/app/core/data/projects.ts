@@ -537,7 +537,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/quiz',
 
@@ -594,7 +594,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/quiz',
+            demo: 'https://austinrobichaux.com/modules/quiz',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/quiz'
         }
 
@@ -616,7 +616,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/localflix',
 
@@ -673,7 +673,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/localflix',
+            demo: 'https://austinrobichaux.com/modules/localflix',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/localflix'
         }
 
@@ -695,7 +695,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/kana',
 
@@ -752,7 +752,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/kana',
+            demo: 'https://austinrobichaux.com/modules/kana',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/kana'
         }
 
@@ -774,7 +774,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/investment-calculator',
 
@@ -846,7 +846,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/investment-calculator',
+            demo: 'https://austinrobichaux.com/modules/investment-calculator',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/investment-calculator'
         }
 
@@ -868,7 +868,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/us-career-data',
 
@@ -930,7 +930,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/us-career-data',
+            demo: 'https://austinrobichaux.com/modules/us-career-data',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/us-career-data'
         }
 
@@ -951,7 +951,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/japanese-phrase-cards',
 
@@ -991,7 +991,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/japanese-phrase-cards',
+            demo: 'https://austinrobichaux.com/modules/japanese-phrase-cards',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/japanese-phrase-cards'
         }
 
@@ -1012,7 +1012,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/japanese-how-to-start',
 
@@ -1052,7 +1052,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/japanese-how-to-start',
+            demo: 'https://austinrobichaux.com/modules/japanese-how-to-start',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/japanese-how-to-start'
         }
 
@@ -1073,13 +1073,13 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/learning-resources',
 
         overview: [
             'Collects external Japanese-learning resources (dictionary, grammar guides, comprehensible input, graded readers, Anki decks, podcasts, and community recommendation lists) into one categorized, searchable reference page.',
-            'Built as the first of this site\'s "Other Modules" content-only tools, where the value is in the organization and curation of the list rather than any interactive practice mechanic.'
+            'Built as the first of this site\'s "Modules" content-only tools, where the value is in the organization and curation of the list rather than any interactive practice mechanic.'
         ],
 
         myRole:
@@ -1113,7 +1113,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/learning-resources',
+            demo: 'https://austinrobichaux.com/modules/learning-resources',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/learning-resources'
         }
 
@@ -1134,13 +1134,13 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/grammar',
 
         overview: [
             'Collects foundational Japanese grammar points (particles, sentence enders, verb conjugation forms, negation, verb stem swaps, etc.) into a categorized, searchable reference, plus a flashcard practice mode to actively test recall instead of just re-reading.',
-            'Extends the "Other Modules" content-tool pattern established by the Japanese Learning Resources module, adding a lightweight practice mechanic on top of the reference content.'
+            'Extends the "Modules" content-tool pattern established by the Japanese Learning Resources module, adding a lightweight practice mechanic on top of the reference content.'
         ],
 
         myRole:
@@ -1174,7 +1174,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/grammar',
+            demo: 'https://austinrobichaux.com/modules/grammar',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/grammar'
         }
 
@@ -1195,7 +1195,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/reference-charts',
 
@@ -1241,7 +1241,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/reference-charts',
+            demo: 'https://austinrobichaux.com/modules/reference-charts',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/reference-charts'
         }
 
@@ -1263,7 +1263,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/music-note-trainer',
 
@@ -1321,7 +1321,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/music-note-trainer',
+            demo: 'https://austinrobichaux.com/modules/music-note-trainer',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/music-note-trainer'
         }
 
@@ -1344,7 +1344,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/morse-code',
 
@@ -1401,7 +1401,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/morse-code',
+            demo: 'https://austinrobichaux.com/modules/morse-code',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/morse-code'
         }
 
@@ -1422,7 +1422,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/python-for-csharp',
 
@@ -1462,7 +1462,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/python-for-csharp',
+            demo: 'https://austinrobichaux.com/modules/python-for-csharp',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/python-for-csharp'
         }
 
@@ -1485,7 +1485,7 @@ export const projects: Project[] = [
         ],
 
         result:
-            'A self-contained tool in this site\'s "Other Modules" section.',
+            'A self-contained tool in this site\'s "Modules" section.',
 
         link: '/projects/my-kitchen',
 
@@ -1537,7 +1537,7 @@ export const projects: Project[] = [
         ],
 
         links: {
-            demo: 'https://austinrobichaux.com/other-modules/my-kitchen',
+            demo: 'https://austinrobichaux.com/modules/my-kitchen',
             github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/my-kitchen'
         }
 

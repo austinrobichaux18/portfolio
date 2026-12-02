@@ -1,6 +1,6 @@
 # Japanese Travel Phrase Cards — design rules
 
-Module at `/other-modules/japanese-phrase-cards`. Data: `src/other-modules/app/core/data/japanese-phrase-cards.ts` (phrases) and `yen-prices.ts` (rates and prices); page: `src/other-modules/app/pages/japanese-phrase-cards/`.
+Module at `/modules/japanese-phrase-cards`. Data: `src/other-modules/app/core/data/japanese-phrase-cards.ts` (phrases) and `yen-prices.ts` (rates and prices); page: `src/other-modules/app/pages/japanese-phrase-cards/`.
 
 ## Purpose
 
@@ -33,7 +33,7 @@ Cards you hold up to a local: they read the Japanese, you read the English. Not 
 - **Screen stays awake in show mode** via the Wake Lock API (2026-11-30, user picked it from suggestions). Released on close; silently skipped where unsupported.
 - **Star cards and add your own** (2026-11-30). Star/unstar from show mode's top-left button; starred cards (keyed by their Japanese, so renumbering is safe) appear in a "★ Starred" group at the top. "Add your own card" under the filters makes a numberless "My Cards" text card (hotel address, station name), deleted from show mode. Both live in localStorage only.
   - My Card text keeps the user's line breaks and only breaks at spaces (`.own-text`: `word-break: keep-all`), because a mid-word break turned 東京都 into 東 / 京都, which reads as Kyoto. Show mode sizes it so the widest line fits (`widestLine()` → `--line-chars`, in `cqi` of the card), so block numbers like 1-2-3 don't split.
-- **Offline for Other Modules only** (2026-11-30, user asked "can it only cache the other-modules and their children"). `@angular/service-worker` (`ngsw-config.json`, production builds only) is registered with scope `/other-modules/` by `src/other-modules/app/offline-cache.ts`, which runs when an `/other-modules` route first activates. Main-site pages are never served from cache; a controlled Other Modules page picks up a new deploy on its next load.
+- **Offline for Modules only** (2026-11-30, user asked "can it only cache the other-modules and their children"). `@angular/service-worker` (`ngsw-config.json`, production builds only) is registered with scope `/modules/` by `src/other-modules/app/offline-cache.ts`, which runs when an `/modules` route first activates. Main-site pages are never served from cache; a controlled Modules page picks up a new deploy on its next load.
 
 ## Ideas (not requested)
 

@@ -1,9 +1,9 @@
-// Offline cache for Other Modules only: registers Angular's service worker with scope
-// '/other-modules/', so those pages (phrase cards, kana, etc.) open with no signal while the rest
-// of the site is never served from cache. Runs when an /other-modules route first activates.
+// Offline cache for Modules only: registers Angular's service worker with scope
+// '/modules/', so those pages (phrase cards, kana, etc.) open with no signal while the rest
+// of the site is never served from cache. Runs when an /modules route first activates.
 import { isDevMode } from '@angular/core';
 
-export const OFFLINE_SCOPE = '/other-modules/';
+export const OFFLINE_SCOPE = '/modules/';
 
 export function registerOfflineCache(
   sw: Pick<ServiceWorkerContainer, 'register'> | undefined = globalThis.navigator?.serviceWorker,

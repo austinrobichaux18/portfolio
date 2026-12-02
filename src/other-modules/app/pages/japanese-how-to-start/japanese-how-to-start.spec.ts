@@ -25,7 +25,7 @@ describe('JapaneseHowToStart', () => {
   it('links the kana step to the Kana tool on this site', () => {
     const el: HTMLElement = fixture.nativeElement;
     const internal = Array.from(el.querySelectorAll<HTMLAnchorElement>('a.internal'));
-    expect(internal.some((a) => a.getAttribute('href') === '/other-modules/kana')).toBe(true);
+    expect(internal.some((a) => a.getAttribute('href') === '/modules/kana')).toBe(true);
   });
 
   it('every link has exactly one of url or route', () => {

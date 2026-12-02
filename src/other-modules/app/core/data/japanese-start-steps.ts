@@ -27,7 +27,7 @@ export const JAPANESE_START_STEPS: StartStep[] = [
       'Use the Kana practice tool on this site for 1–2 weeks, until you recognize every hiragana in under 1 second.',
       'Katakana is not very important at this stage.',
     ],
-    links: [{ label: 'Open the Kana tool', route: '/other-modules/kana' }],
+    links: [{ label: 'Open the Kana tool', route: '/modules/kana' }],
   },
   {
     title: 'Start Anki: Kaishi 1.5k',
@@ -61,7 +61,7 @@ export const JAPANESE_START_STEPS: StartStep[] = [
         label: 'Cure Dolly playlist',
         url: 'https://www.youtube.com/watch?v=pSvH9vH60Ig&list=PLg9uYxuZf8x_A-vcqqyOFZu06WlhnypWj',
       },
-      { label: 'Grammar module on this site', route: '/other-modules/grammar' },
+      { label: 'Grammar module on this site', route: '/modules/grammar' },
     ],
   },
   {
@@ -87,7 +87,7 @@ export const JAPANESE_START_STEPS: StartStep[] = [
     callout:
       "Wait to start reading until your pronunciation is decent. If you've watched anime for years you probably have that already; if you're brand new, you won't yet.",
     links: [
-      { label: 'Media recommendation lists', route: '/other-modules/learning-resources' },
+      { label: 'Media recommendation lists', route: '/modules/learning-resources' },
     ],
   },
 ];
