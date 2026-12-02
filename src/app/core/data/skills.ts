@@ -94,6 +94,27 @@ export const skills: Skill[] = [
     },
 
     {
+        id: 'maui',
+        name: '.NET MAUI',
+        category: 'Frameworks',
+        level: 'Intermediate'
+    },
+
+    {
+        id: 'android',
+        name: 'Android',
+        category: 'Frameworks',
+        level: 'Intermediate'
+    },
+
+    {
+        id: 'skiasharp',
+        name: 'SkiaSharp',
+        category: 'Frameworks',
+        level: 'Intermediate'
+    },
+
+    {
         id: 'wpf',
         name: 'WPF',
         category: 'Frameworks',
@@ -159,6 +180,13 @@ export const skills: Skill[] = [
     {
         id: 'databricks-lakebase',
         name: 'Databricks Lakebase (Postgres)',
+        category: 'Database',
+        level: 'Intermediate'
+    },
+
+    {
+        id: 'sqlite',
+        name: 'SQLite',
         category: 'Database',
         level: 'Intermediate'
     },
