@@ -89,28 +89,28 @@ export const skills: Skill[] = [
     {
         id: 'react-native',
         name: 'React Native',
-        category: 'Frameworks',
+        category: 'Mobile',
         level: 'Intermediate'
     },
 
     {
         id: 'maui',
         name: '.NET MAUI',
-        category: 'Frameworks',
+        category: 'Mobile',
         level: 'Intermediate'
     },
 
     {
         id: 'android',
         name: 'Android',
-        category: 'Frameworks',
+        category: 'Mobile',
         level: 'Intermediate'
     },
 
     {
         id: 'skiasharp',
         name: 'SkiaSharp',
-        category: 'Frameworks',
+        category: 'Mobile',
         level: 'Intermediate'
     },
 
