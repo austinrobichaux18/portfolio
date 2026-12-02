@@ -12,6 +12,6 @@ import { ModuleGroup } from '../../core/models/Module';
 })
 export class ModulesHome {
   readonly groups: { label: ModuleGroup; modules: typeof modules }[] = (
-    ['Programming', 'Local Folder', 'Finance', 'Japanese', 'Music', 'Radio'] as ModuleGroup[]
+    ['Local Folder', 'Finance', 'Japanese', 'Programming', 'Music', 'Radio'] as ModuleGroup[]
   ).map((label) => ({ label, modules: modules.filter((m) => m.group === label) }));
 }
