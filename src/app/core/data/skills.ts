@@ -143,10 +143,24 @@ export const skills: Skill[] = [
     },
 
     {
+        id: 'azure-databricks',
+        name: 'Azure Databricks',
+        category: 'Cloud',
+        level: 'Intermediate'
+    },
+
+    {
         id: 'sql-server',
         name: 'SQL Server',
         category: 'Database',
         level: 'Advanced'
+    },
+
+    {
+        id: 'databricks-lakebase',
+        name: 'Databricks Lakebase (Postgres)',
+        category: 'Database',
+        level: 'Intermediate'
     },
 
     {
@@ -182,6 +196,13 @@ export const skills: Skill[] = [
         name: 'REST APIs',
         category: 'Architecture',
         level: 'Advanced'
+    },
+
+    {
+        id: 'lakehouse',
+        name: 'Lakehouse Architecture',
+        category: 'Architecture',
+        level: 'Intermediate'
     },
 
     {
