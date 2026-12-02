@@ -49,27 +49,23 @@ export const MORSE_CHARS: readonly MorseChar[] = [
 ];
 
 /**
- * Koch stages: LCWO's order (punctuation moved to the end), a few characters per stage.
- * Picking stage N makes stages 1..N the active set; the 90% offer still adds one at a time.
+ * Teaching order: LCWO's Koch order with punctuation moved to the end. There is no single
+ * official Koch order; this is the most widely used one (docs/morse-code-trainer.md).
  */
-export const KOCH_STAGES: readonly (readonly string[])[] = [
-  ['K', 'M'],
-  ['U', 'R', 'E'],
-  ['S', 'N', 'A'],
-  ['P', 'T', 'L'],
-  ['W', 'I', 'J'],
-  ['Z', 'F', 'O'],
-  ['Y', 'V', 'G'],
-  ['5', 'Q', '9'],
-  ['2', 'H', '3'],
-  ['8', 'B', '4'],
-  ['7', 'C', '1'],
-  ['D', '6', '0', 'X'],
-  ['.', ',', '?', '/', '='],
+export const KOCH_ORDER: readonly string[] = [
+  'K', 'M', 'U', 'R', 'E', 'S', 'N', 'A', 'P', 'T', 'L', 'W', 'I', 'J', 'Z', 'F', 'O', 'Y', 'V',
+  'G', '5', 'Q', '9', '2', 'H', '3', '8', 'B', '4', '7', 'C', '1', 'D', '6', '0', 'X',
+  '.', ',', '?', '/', '=',
 ];
 
-/** Teaching order: every character once, stage by stage. */
-export const KOCH_ORDER: readonly string[] = KOCH_STAGES.flat();
+/**
+ * Koch stages: stage 1 is K M, and each later stage adds the next single character
+ * (user, 2026-12-01: "Stage should add the 1 next letter").
+ */
+export const KOCH_STAGES: readonly (readonly string[])[] = [
+  KOCH_ORDER.slice(0, 2),
+  ...KOCH_ORDER.slice(2).map((c) => [c]),
+];
 
 /** Fewest characters a drill can run with. */
 export const MIN_ACTIVE = 2;

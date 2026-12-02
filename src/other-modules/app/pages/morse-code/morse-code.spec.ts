@@ -153,16 +153,18 @@ describe('MorseCode character set', () => {
 
   it('jumps between Koch stages', () => {
     expect(c['stage']()).toBe(1);
-    c['setStage'](3);
-    expect(c['active']()).toEqual(['K', 'M', 'U', 'R', 'E', 'S', 'N', 'A']);
-    expect(c['stage']()).toBe(3);
-    expect(c['nextChar']()).toBe('P');
     c['setStage'](2);
+    expect(c['active']()).toEqual(['K', 'M', 'U']);
+    c['setStage'](4);
     expect(c['active']()).toEqual(['K', 'M', 'U', 'R', 'E']);
+    expect(c['stage']()).toBe(4);
+    expect(c['nextChar']()).toBe('S');
+    c['setStage'](3);
+    expect(c['active']()).toEqual(['K', 'M', 'U', 'R']);
   });
 
   it('reset history clears stats and answers but keeps the set', () => {
-    c['setStage'](2);
+    c['setStage'](4);
     const answer: MorseAnswer = { char: 'K', correct: true, good: true, ms: 500, at: 1 };
     c['stats'].set(addToStats({}, answer));
     c['progress'].set({ active: c['active'](), log: [answer] });

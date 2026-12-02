@@ -26,12 +26,14 @@ describe('morse-chars', () => {
     expect(KOCH_ORDER.length).toBe(41);
     expect(new Set(KOCH_ORDER)).toEqual(new Set(MORSE_CHARS.map((c) => c.char)));
     expect(KOCH_STAGES[0]).toEqual(['K', 'M']);
-    expect(KOCH_STAGES[KOCH_STAGES.length - 1].every((c) => morseChar(c).punctuation)).toBe(true);
+    expect(KOCH_ORDER.slice(-5).every((c) => morseChar(c).punctuation)).toBe(true);
   });
 
   it('builds and reads stages', () => {
-    expect(stageChars(2)).toEqual(['K', 'M', 'U', 'R', 'E']);
-    expect(stageReached(['M', 'K', 'U', 'R', 'E', 'X'])).toBe(2);
+    expect(KOCH_STAGES.length).toBe(40);
+    expect(KOCH_STAGES.slice(1).every((s) => s.length === 1)).toBe(true);
+    expect(stageChars(2)).toEqual(['K', 'M', 'U']);
+    expect(stageReached(['M', 'K', 'U', 'E', 'X'])).toBe(2);
     expect(stageReached(['K', 'U', 'R', 'E'])).toBe(0);
     expect(stageReached(KOCH_ORDER)).toBe(KOCH_STAGES.length);
   });

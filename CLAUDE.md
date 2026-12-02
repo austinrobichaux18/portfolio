@@ -18,6 +18,7 @@ npm test                 # ng test — runs the Vitest-based Angular unit-test b
 ```
 
 - Run a single spec file: `ng test --include=**/contact.spec.ts` (or point `--include` at any glob under `src/`).
+- On Windows, run tests with an uppercase `C:\` working directory (PowerShell `Set-Location 'C:\Users\...'`). From a lowercase `c:\` path Vitest loads twice and every spec fails with "Vitest failed to find the runner".
 - There is no lint script configured for the Angular app itself (no ESLint/`ng lint` set up in `package.json`/`angular.json`).
 - Formatting: Prettier is configured (`.prettierrc` — single quotes, 100 print width, Angular parser for `*.html`). Run via `npx prettier --write .`.
 
