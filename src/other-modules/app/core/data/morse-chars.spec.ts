@@ -1,25 +1,45 @@
-import { KOCH_ORDER, MORSE_CHARS, activeChars, morseChar } from './morse-chars';
+import {
+  KOCH_ORDER,
+  KOCH_STAGES,
+  MORSE_CHARS,
+  codeDisplay,
+  morseChar,
+  stageChars,
+  stageReached,
+} from './morse-chars';
 
 describe('morse-chars', () => {
-  it('has 36 unique letters and numbers with valid codes', () => {
-    expect(MORSE_CHARS.length).toBe(36);
-    expect(new Set(MORSE_CHARS.map((c) => c.char)).size).toBe(36);
-    expect(new Set(MORSE_CHARS.map((c) => c.code)).size).toBe(36);
+  it('has 41 unique characters with valid codes', () => {
+    expect(MORSE_CHARS.length).toBe(41);
+    expect(new Set(MORSE_CHARS.map((c) => c.char)).size).toBe(41);
+    expect(new Set(MORSE_CHARS.map((c) => c.code)).size).toBe(41);
     for (const c of MORSE_CHARS) {
-      expect(c.code).toMatch(/^[.-]{1,5}$/);
+      expect(c.code).toMatch(/^[.-]{1,6}$/);
       expect(c.spoken.length).toBeGreaterThan(0);
     }
+    expect(MORSE_CHARS.filter((c) => c.punctuation).map((c) => c.char)).toEqual([
+      '.', ',', '?', '/', '=',
+    ]);
   });
 
-  it('teaches every character exactly once, starting K M', () => {
-    expect(KOCH_ORDER.length).toBe(36);
+  it('teaches every character exactly once, starting K M, punctuation last', () => {
+    expect(KOCH_ORDER.length).toBe(41);
     expect(new Set(KOCH_ORDER)).toEqual(new Set(MORSE_CHARS.map((c) => c.char)));
-    expect(KOCH_ORDER.slice(0, 2)).toEqual(['K', 'M']);
+    expect(KOCH_STAGES[0]).toEqual(['K', 'M']);
+    expect(KOCH_STAGES[KOCH_STAGES.length - 1].every((c) => morseChar(c).punctuation)).toBe(true);
   });
 
-  it('looks up characters and active sets', () => {
+  it('builds and reads stages', () => {
+    expect(stageChars(2)).toEqual(['K', 'M', 'U', 'R', 'E']);
+    expect(stageReached(['M', 'K', 'U', 'R', 'E', 'X'])).toBe(2);
+    expect(stageReached(['K', 'U', 'R', 'E'])).toBe(0);
+    expect(stageReached(KOCH_ORDER)).toBe(KOCH_STAGES.length);
+  });
+
+  it('looks up characters and formats codes', () => {
     expect(morseChar('K').code).toBe('-.-');
-    expect(activeChars(3)).toEqual(['K', 'M', 'U']);
-    expect(() => morseChar('?')).toThrow();
+    expect(morseChar('?').code).toBe('..--..');
+    expect(() => morseChar('ß')).toThrow();
+    expect(codeDisplay('-.-')).toBe('−•−');
   });
 });

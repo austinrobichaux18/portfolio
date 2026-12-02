@@ -53,6 +53,10 @@ describe('MorseCode', () => {
     const char = c['current']();
     c['reveal']();
     expect(c['phase']()).toBe('revealed');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.big-code').textContent).toContain(
+      char === 'K' ? '−•−' : '−−',
+    );
     // grade() then waits for the next round, which the fake audio never finishes.
     void c['grade'](true);
     expect(c['sessionLog']().length).toBe(1);
@@ -95,7 +99,7 @@ describe('MorseCode', () => {
       at: now,
     }));
     const stats = log.reduce((s, a) => addToStats(s, a), {});
-    localStorage.setItem('other-modules-morse:progress', JSON.stringify({ activeCount: 2, log }));
+    localStorage.setItem('other-modules-morse:progress', JSON.stringify({ active: ['K', 'M'], log }));
     localStorage.setItem('other-modules-morse:stats', JSON.stringify(stats));
     await create();
     expect(c['showOffer']()).toBe(true);
@@ -105,6 +109,66 @@ describe('MorseCode', () => {
     expect(c['progress']().log).toEqual([]);
     expect(c['viewState']()).toBe('learn');
     expect(c['loopChar']()).toBe('U');
+  });
+});
+
+describe('MorseCode character set', () => {
+  let c: Record<string, any>;
+  let fixture: ComponentFixture<MorseCode>;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    TestBed.overrideComponent(MorseCode, {
+      set: { providers: [{ provide: MorseAudio, useValue: fakeAudio }] },
+    });
+    await TestBed.configureTestingModule({
+      imports: [MorseCode],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    fixture = TestBed.createComponent(MorseCode);
+    c = fixture.componentInstance as unknown as Record<string, any>;
+    await fixture.whenStable();
+  });
+
+  it('shows every character with its code in the grid', () => {
+    const tiles = fixture.nativeElement.querySelectorAll('.tile');
+    expect(tiles.length).toBe(41);
+    const k = [...tiles].find((t: HTMLElement) => t.textContent!.includes('K')) as HTMLElement;
+    expect(k.textContent).toContain('−•−');
+    expect(k.classList).toContain('selected');
+  });
+
+  it('adds and removes characters from the grid, never below two', () => {
+    c['toggleChar']('E');
+    expect(c['active']()).toEqual(['K', 'M', 'E']);
+    c['toggleChar']('K');
+    expect(c['active']()).toEqual(['M', 'E']);
+    c['toggleChar']('M');
+    expect(c['active']()).toEqual(['M', 'E']);
+    expect(JSON.parse(localStorage.getItem('other-modules-morse:progress')!).active).toEqual([
+      'M',
+      'E',
+    ]);
+  });
+
+  it('jumps between Koch stages', () => {
+    expect(c['stage']()).toBe(1);
+    c['setStage'](3);
+    expect(c['active']()).toEqual(['K', 'M', 'U', 'R', 'E', 'S', 'N', 'A']);
+    expect(c['stage']()).toBe(3);
+    expect(c['nextChar']()).toBe('P');
+    c['setStage'](2);
+    expect(c['active']()).toEqual(['K', 'M', 'U', 'R', 'E']);
+  });
+
+  it('reset history clears stats and answers but keeps the set', () => {
+    c['setStage'](2);
+    const answer: MorseAnswer = { char: 'K', correct: true, good: true, ms: 500, at: 1 };
+    c['stats'].set(addToStats({}, answer));
+    c['progress'].set({ active: c['active'](), log: [answer] });
+    c['resetHistory']();
+    expect(c['stats']()).toEqual({});
+    expect(c['progress']()).toEqual({ active: ['K', 'M', 'U', 'R', 'E'], log: [] });
   });
 });
 

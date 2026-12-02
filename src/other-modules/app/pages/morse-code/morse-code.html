@@ -4,7 +4,8 @@
     <h1>Morse Code Trainer</h1>
     <p>
       Learn Morse by ear, the Koch way: two characters at full speed, then one more each time you
-      hit 90%. Name each sound before the timer runs out.
+      hit 90%. Name each sound before the timer runs out. Jump ahead by stage, or pick any
+      characters from the grid below.
     </p>
   </header>
 
@@ -60,6 +61,32 @@
           }
         </div>
 
+        <div class="stage-row">
+          <span class="row-label">Koch stage</span>
+          <div class="stepper">
+            <button
+              type="button"
+              aria-label="Previous stage"
+              [disabled]="stage() <= 1"
+              (click)="setStage(stage() - 1)"
+            >
+              −
+            </button>
+            <span class="stepper-value">{{ stage() || '–' }} / {{ stageCount }}</span>
+            <button
+              type="button"
+              aria-label="Next stage"
+              [disabled]="stage() >= stageCount"
+              (click)="setStage(stage() + 1)"
+            >
+              +
+            </button>
+          </div>
+          @if (stage() < stageCount) {
+            <span class="hint stage-next">+ adds {{ stages[stage()].join(' ') }}</span>
+          }
+        </div>
+
         <div class="gate">
           <p class="row-label">Unlock {{ nextChar() ?? '—' }} when all of these are met</p>
           <ul>
@@ -90,6 +117,26 @@
             "Good" means right <em>and</em> within {{ settings().timeLimitMs / 1000 }}s of the tone
             ending.
           </p>
+        </div>
+
+        <div class="setting mode-row">
+          <span class="row-label">Answer by</span>
+          <div class="seg">
+            <button
+              type="button"
+              [class.on]="settings().mode === 'self'"
+              (click)="updateSetting('mode', 'self')"
+            >
+              Grading myself
+            </button>
+            <button
+              type="button"
+              [class.on]="settings().mode === 'type'"
+              (click)="updateSetting('mode', 'type')"
+            >
+              Typing / tapping
+            </button>
+          </div>
         </div>
 
         <div class="start-row">
@@ -150,52 +197,56 @@
             />
             Say the answer out loud
           </label>
-          <div class="setting">
-            <span class="row-label">Answer by</span>
-            <div class="seg">
-              <button
-                type="button"
-                [class.on]="settings().mode === 'self'"
-                (click)="updateSetting('mode', 'self')"
-              >
-                Grading myself
-              </button>
-              <button
-                type="button"
-                [class.on]="settings().mode === 'type'"
-                (click)="updateSetting('mode', 'type')"
-              >
-                Typing / tapping
-              </button>
-            </div>
-          </div>
-          <div class="set-edit">
-            @if (nextChar(); as next) {
+          @if (nextChar(); as next) {
+            <div class="set-edit">
               <button type="button" class="link-btn" (click)="addNext()">Add {{ next }} now</button>
-            }
-            @if (progress().activeCount > 2) {
-              <button type="button" class="link-btn" (click)="removeLast()">
-                Remove {{ active()[active().length - 1] }}
-              </button>
-            }
-            @if (confirmingReset()) {
-              <button type="button" class="link-btn danger" (click)="resetAll()">
-                Yes, erase all progress
-              </button>
-              <button type="button" class="link-btn" (click)="confirmingReset.set(false)">
-                Cancel
-              </button>
-            } @else {
-              <button type="button" class="link-btn danger" (click)="confirmingReset.set(true)">
-                Start over
-              </button>
-            }
-          </div>
+            </div>
+          }
           <p class="hint">
             On iPhone the silent switch mutes this page. Keys: Space reveal, J/→ got it, F/← missed,
             R replay, Esc end. In typing mode just press the character.
           </p>
         </details>
+      </div>
+
+      <div class="card char-grid-card">
+        <div class="set-head">
+          <h2>All characters</h2>
+          <p class="hint">Tap to add or remove. The codes are a reference; train by ear.</p>
+        </div>
+        @for (section of gridSections; track section.label) {
+          <p class="row-label">{{ section.label }}</p>
+          <div class="tile-grid">
+            @for (c of section.chars; track c.char) {
+              <button
+                type="button"
+                class="tile"
+                [class.selected]="isActive(c.char)"
+                [disabled]="isActive(c.char) && active().length <= minActive"
+                [attr.aria-pressed]="isActive(c.char)"
+                (click)="toggleChar(c.char)"
+              >
+                <span class="tile-char">{{ c.char }}</span>
+                <span class="tile-code">{{ code(c.char) }}</span>
+              </button>
+            }
+          </div>
+        }
+        <div class="set-edit">
+          @if (confirmingReset()) {
+            <span class="hint">Erase every answer and stat? Your characters stay.</span>
+            <button type="button" class="link-btn danger" (click)="resetHistory()">
+              Yes, reset history
+            </button>
+            <button type="button" class="link-btn" (click)="confirmingReset.set(false)">
+              Cancel
+            </button>
+          } @else {
+            <button type="button" class="link-btn danger" (click)="confirmingReset.set(true)">
+              Reset history
+            </button>
+          }
+        </div>
       </div>
     }
 
@@ -203,6 +254,9 @@
       <div class="card stage">
         <p class="row-label">New character</p>
         <div class="big-char">{{ loopChar() }}</div>
+        @if (loopChar(); as ch) {
+          <div class="big-code">{{ code(ch) }}</div>
+        }
         <p class="hint">Listen to its sound until it feels like a word, not dots and dashes.</p>
         <div class="start-row center">
           <button type="button" class="ghost" (click)="toggleLoop()">
@@ -218,6 +272,11 @@
         <p class="row-label">Listen mode: name it before it's said</p>
         <div class="big-char" [class.hidden-char]="!loopRevealed()">
           {{ loopRevealed() ? loopChar() : '?' }}
+        </div>
+        <div class="big-code">
+          @if (loopRevealed() && loopChar(); as ch) {
+            {{ code(ch) }}
+          }
         </div>
         <div class="start-row center">
           <button type="button" class="ghost" (click)="toggleLoop()">
@@ -249,6 +308,9 @@
           >
             {{ current() }}
           </div>
+          @if (current(); as ch) {
+            <div class="big-code">{{ code(ch) }}</div>
+          }
           @if (result(); as r) {
             <p class="verdict" [class.good]="r.good" [class.bad]="!r.good">
               @if (r.timedOut) {

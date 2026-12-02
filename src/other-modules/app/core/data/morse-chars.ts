@@ -1,9 +1,8 @@
 import { MorseChar } from '../models/MorseChar';
 
 /**
- * Morse Code Trainer data: the International Morse table for letters and numbers, and the
- * order they are taught in. The order is LCWO's Koch order with punctuation removed
- * (see docs/morse-code-trainer.md).
+ * Morse Code Trainer data: the International Morse table (letters, numbers, common
+ * punctuation) and the Koch teaching order, grouped into stages (docs/morse-code-trainer.md).
  */
 export const MORSE_CHARS: readonly MorseChar[] = [
   { char: 'A', code: '.-', spoken: 'ay' },
@@ -42,13 +41,59 @@ export const MORSE_CHARS: readonly MorseChar[] = [
   { char: '7', code: '--...', spoken: 'seven' },
   { char: '8', code: '---..', spoken: 'eight' },
   { char: '9', code: '----.', spoken: 'nine' },
+  { char: '.', code: '.-.-.-', spoken: 'full stop', punctuation: true },
+  { char: ',', code: '--..--', spoken: 'comma', punctuation: true },
+  { char: '?', code: '..--..', spoken: 'question mark', punctuation: true },
+  { char: '/', code: '-..-.', spoken: 'slash', punctuation: true },
+  { char: '=', code: '-...-', spoken: 'equals', punctuation: true },
 ];
 
-/** Teaching order: start with the first two, add one each time the readiness gate passes. */
-export const KOCH_ORDER: readonly string[] = [...'KMURESNAPTLWIJZFOYVG5Q92H38B47C1D60X'];
+/**
+ * Koch stages: LCWO's order (punctuation moved to the end), a few characters per stage.
+ * Picking stage N makes stages 1..N the active set; the 90% offer still adds one at a time.
+ */
+export const KOCH_STAGES: readonly (readonly string[])[] = [
+  ['K', 'M'],
+  ['U', 'R', 'E'],
+  ['S', 'N', 'A'],
+  ['P', 'T', 'L'],
+  ['W', 'I', 'J'],
+  ['Z', 'F', 'O'],
+  ['Y', 'V', 'G'],
+  ['5', 'Q', '9'],
+  ['2', 'H', '3'],
+  ['8', 'B', '4'],
+  ['7', 'C', '1'],
+  ['D', '6', '0', 'X'],
+  ['.', ',', '?', '/', '='],
+];
 
-/** Characters active at the start (Koch: begin with two). */
-export const START_COUNT = 2;
+/** Teaching order: every character once, stage by stage. */
+export const KOCH_ORDER: readonly string[] = KOCH_STAGES.flat();
+
+/** Fewest characters a drill can run with. */
+export const MIN_ACTIVE = 2;
+
+/** Characters active at the start: stage 1 (Koch: begin with two). */
+export const START_SET: readonly string[] = KOCH_STAGES[0];
+
+/** Every character in stages 1..stage. */
+export function stageChars(stage: number): string[] {
+  return KOCH_STAGES.slice(0, stage).flat();
+}
+
+/** Highest stage whose characters (and every earlier stage's) are all active; 0 if none. */
+export function stageReached(active: readonly string[]): number {
+  const set = new Set(active);
+  let stage = 0;
+  while (stage < KOCH_STAGES.length && KOCH_STAGES[stage].every((c) => set.has(c))) stage++;
+  return stage;
+}
+
+/** Code for display: bullet and minus sign read better than '.' and '-'. */
+export function codeDisplay(code: string): string {
+  return code.replace(/\./g, '•').replace(/-/g, '−');
+}
 
 const BY_CHAR = new Map(MORSE_CHARS.map((c) => [c.char, c]));
 
@@ -56,9 +101,4 @@ export function morseChar(char: string): MorseChar {
   const found = BY_CHAR.get(char);
   if (!found) throw new Error(`Unknown Morse character: ${char}`);
   return found;
-}
-
-/** The first `count` characters of the Koch order. */
-export function activeChars(count: number): string[] {
-  return KOCH_ORDER.slice(0, count);
 }

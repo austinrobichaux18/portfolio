@@ -15,7 +15,16 @@ import {
 import { RouterLink } from '@angular/router';
 import { AnalyticsService } from '../../../../app/core/services/analytics';
 import { MorseAnswer, MorseSettings } from '../../core/models/MorseStats';
-import { KOCH_ORDER, START_COUNT, activeChars, morseChar } from '../../core/data/morse-chars';
+import {
+  KOCH_ORDER,
+  KOCH_STAGES,
+  MIN_ACTIVE,
+  MORSE_CHARS,
+  codeDisplay,
+  morseChar,
+  stageChars,
+  stageReached,
+} from '../../core/data/morse-chars';
 import { MorseAudio } from './morse-audio';
 import { LOG_CAP, READINESS, addToStats, checkReadiness, medianMs } from './morse-readiness';
 import { pickNextChar } from './morse-selector';
@@ -24,7 +33,7 @@ import {
   loadProgress,
   loadSettings,
   loadStats,
-  resetProgress,
+  resetHistory,
   saveProgress,
   saveSettings,
   saveStats,
@@ -65,6 +74,16 @@ export class MorseCode {
   protected readonly readinessRule = READINESS;
   protected readonly instantMs = INSTANT_MS;
   protected readonly totalChars = KOCH_ORDER.length;
+  protected readonly stageCount = KOCH_STAGES.length;
+  protected readonly stages = KOCH_STAGES;
+  protected readonly minActive = MIN_ACTIVE;
+  protected readonly code = (char: string) => codeDisplay(morseChar(char).code);
+  /** The reference grid at the bottom of setup: every character with its code. */
+  protected readonly gridSections = [
+    { label: 'Letters', chars: MORSE_CHARS.filter((c) => /[A-Z]/.test(c.char)) },
+    { label: 'Numbers', chars: MORSE_CHARS.filter((c) => /[0-9]/.test(c.char)) },
+    { label: 'Punctuation', chars: MORSE_CHARS.filter((c) => c.punctuation) },
+  ];
 
   protected readonly settings = signal<MorseSettings>(loadSettings());
   protected readonly progress = signal(loadProgress());
@@ -81,11 +100,16 @@ export class MorseCode {
   protected readonly looping = signal(false);
   protected readonly confirmingReset = signal(false);
 
-  protected readonly active = computed(() => activeChars(this.progress().activeCount));
-  protected readonly nextChar = computed(() => KOCH_ORDER[this.progress().activeCount] ?? null);
+  protected readonly active = computed(() => this.progress().active);
+  private readonly activeSet = computed(() => new Set(this.active()));
+  /** First character in the Koch order that isn't active yet. */
+  protected readonly nextChar = computed(
+    () => KOCH_ORDER.find((c) => !this.activeSet().has(c)) ?? null,
+  );
+  protected readonly stage = computed(() => stageReached(this.active()));
   /** The most recently added character gets extra draws while it is new. */
   private readonly newestChar = computed(() =>
-    this.progress().activeCount > START_COUNT ? this.active()[this.active().length - 1] : null,
+    this.active().length > MIN_ACTIVE ? this.active()[this.active().length - 1] : null,
   );
   protected readonly readiness = computed(() =>
     checkReadiness(this.progress().log, this.stats(), this.active(), Date.now()),
@@ -167,30 +191,56 @@ export class MorseCode {
   protected addNext(): void {
     const next = this.nextChar();
     if (!next) return;
-    this.setProgress({ activeCount: this.progress().activeCount + 1, log: [] });
+    this.setProgress({ active: [...this.active(), next], log: [] });
     this.offerDismissed.set(false);
-    this.analytics.track('morse_char_added', { char: next, count: this.progress().activeCount });
+    this.analytics.track('morse_char_added', { char: next, count: this.active().length });
     this.startLearn(next);
   }
 
-  protected removeLast(): void {
-    const count = this.progress().activeCount;
-    if (count <= START_COUNT) return;
-    const kept = new Set(activeChars(count - 1));
-    this.setProgress({
-      activeCount: count - 1,
-      log: this.progress().log.filter((a) => kept.has(a.char)),
-    });
+  protected isActive(char: string): boolean {
+    return this.activeSet().has(char);
   }
 
-  protected resetAll(): void {
-    resetProgress();
+  /** Grid tile: add a character (and play it) or drop it, keeping at least MIN_ACTIVE. */
+  protected toggleChar(char: string): void {
+    if (this.isActive(char)) {
+      if (this.active().length <= MIN_ACTIVE) return;
+      this.setProgress({
+        active: this.active().filter((c) => c !== char),
+        log: this.progress().log.filter((a) => a.char !== char),
+      });
+    } else {
+      // A new character restarts the readiness count, as with the 90% offer.
+      this.setProgress({ active: [...this.active(), char], log: [] });
+      void this.hear(char);
+    }
+    this.offerDismissed.set(false);
+  }
+
+  /** Stage stepper: the active set becomes every character in stages 1..stage. */
+  protected setStage(stage: number): void {
+    if (stage < 1 || stage > KOCH_STAGES.length) return;
+    const chars = stageChars(stage);
+    const same =
+      chars.length === this.active().length && chars.every((c) => this.activeSet().has(c));
+    if (same) return;
+    // Adding characters restarts the readiness count; only dropping some keeps it.
+    const grows = chars.some((c) => !this.activeSet().has(c));
+    const kept = new Set(chars);
+    const log = grows ? [] : this.progress().log.filter((a) => kept.has(a.char));
+    this.setProgress({ active: chars, log });
+    this.offerDismissed.set(false);
+    this.analytics.track('morse_stage_set', { stage });
+  }
+
+  protected resetHistory(): void {
+    resetHistory(this.active());
     this.progress.set(loadProgress());
     this.stats.set(loadStats());
     this.confirmingReset.set(false);
   }
 
-  private setProgress(progress: { activeCount: number; log: MorseAnswer[] }): void {
+  private setProgress(progress: { active: string[]; log: MorseAnswer[] }): void {
     this.progress.set(progress);
     saveProgress(progress);
   }
@@ -379,7 +429,7 @@ export class MorseCode {
     this.stats.update((s) => addToStats(s, entry));
     saveStats(this.stats());
     this.setProgress({
-      activeCount: this.progress().activeCount,
+      active: this.active(),
       log: [...this.progress().log, entry].slice(-LOG_CAP),
     });
     this.sessionLog.update((log) => [...log, entry]);

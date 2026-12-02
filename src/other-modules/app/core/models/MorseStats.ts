@@ -31,10 +31,10 @@ export interface MorseSettings {
   mode: MorseAnswerMode;
 }
 
-/** Where the learner is in the Koch order. */
+/** The learner's chosen characters and recent answers. */
 export interface MorseProgress {
-  /** How many characters from the start of KOCH_ORDER are active. */
-  activeCount: number;
+  /** Characters in the drill, in the order they were added. */
+  active: string[];
   /** Answers since the last character was added (capped), read by the readiness gate. */
   log: MorseAnswer[];
 }

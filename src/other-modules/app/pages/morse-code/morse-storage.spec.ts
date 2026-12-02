@@ -3,7 +3,7 @@ import {
   loadProgress,
   loadSettings,
   loadStats,
-  resetProgress,
+  resetHistory,
   saveProgress,
   saveSettings,
   saveStats,
@@ -14,7 +14,7 @@ describe('morse-storage', () => {
 
   it('returns defaults when nothing is stored', () => {
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
-    expect(loadProgress()).toEqual({ activeCount: 2, log: [] });
+    expect(loadProgress()).toEqual({ active: ['K', 'M'], log: [] });
     expect(loadStats()).toEqual({});
   });
 
@@ -30,7 +30,7 @@ describe('morse-storage', () => {
     expect(loadSettings()).toEqual(settings);
 
     const progress = {
-      activeCount: 5,
+      active: ['K', 'M', 'E', '?'],
       log: [{ char: 'K', correct: true, good: true, ms: 640, at: 1 }],
     };
     saveProgress(progress);
@@ -51,26 +51,33 @@ describe('morse-storage', () => {
 
   it('drops corrupt or unknown entries', () => {
     localStorage.setItem('other-modules-morse:progress', '{not json');
-    expect(loadProgress()).toEqual({ activeCount: 2, log: [] });
+    expect(loadProgress()).toEqual({ active: ['K', 'M'], log: [] });
 
     localStorage.setItem(
       'other-modules-morse:progress',
-      JSON.stringify({ activeCount: 500, log: [{ char: '?', correct: true }, 'x'] }),
+      JSON.stringify({ active: ['K', 'K', 'ß', 7, 'E'], log: [{ char: 'K', correct: true }, 'x'] }),
     );
-    expect(loadProgress()).toEqual({ activeCount: 36, log: [] });
+    expect(loadProgress()).toEqual({ active: ['K', 'E'], log: [] });
+
+    // Too few valid characters falls back to stage 1.
+    localStorage.setItem('other-modules-morse:progress', JSON.stringify({ active: ['E'] }));
+    expect(loadProgress().active).toEqual(['K', 'M']);
 
     localStorage.setItem(
       'other-modules-morse:stats',
-      JSON.stringify({ K: { attempts: 1, good: 1, recent: [] }, '?': {}, M: { attempts: 'x' } }),
+      JSON.stringify({ K: { attempts: 1, good: 1, recent: [] }, 'ß': {}, M: { attempts: 'x' } }),
     );
     expect(Object.keys(loadStats())).toEqual(['K']);
   });
 
-  it('reset keeps settings', () => {
+  it('reset history clears stats and answers but keeps the set and settings', () => {
     saveSettings({ ...DEFAULT_SETTINGS, wpm: 25 });
-    saveProgress({ activeCount: 4, log: [] });
-    resetProgress();
-    expect(loadProgress().activeCount).toBe(2);
+    const answer = { char: 'K', correct: true, good: true, ms: 640, at: 1 };
+    saveProgress({ active: ['K', 'M', 'E'], log: [answer] });
+    saveStats({ K: { attempts: 1, good: 1, recent: [] } });
+    resetHistory(['K', 'M', 'E']);
+    expect(loadProgress()).toEqual({ active: ['K', 'M', 'E'], log: [] });
+    expect(loadStats()).toEqual({});
     expect(loadSettings().wpm).toBe(25);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Morse trainer persistence: settings, Koch progress and per-character stats in localStorage
+ * Morse trainer persistence: settings, the active character set and per-character stats in localStorage
  * under `other-modules-morse:*`. Every read validates and falls back to defaults.
  */
 import {
@@ -8,7 +8,7 @@ import {
   MorseSettings,
   MorseStatsMap,
 } from '../../core/models/MorseStats';
-import { KOCH_ORDER, START_COUNT } from '../../core/data/morse-chars';
+import { KOCH_ORDER, MIN_ACTIVE, START_SET } from '../../core/data/morse-chars';
 
 const SETTINGS_KEY = 'other-modules-morse:settings';
 const PROGRESS_KEY = 'other-modules-morse:progress';
@@ -96,10 +96,14 @@ export function saveSettings(settings: MorseSettings): void {
 
 export function loadProgress(): MorseProgress {
   const p = read(PROGRESS_KEY);
-  if (!isRecord(p)) return { activeCount: START_COUNT, log: [] };
-  const activeCount = Math.round(clamp(p['activeCount'], 1, KOCH_ORDER.length, START_COUNT));
+  if (!isRecord(p)) return { active: [...START_SET], log: [] };
+  const known = Array.isArray(p['active'])
+    ? p['active'].filter((c): c is string => typeof c === 'string' && KOCH_ORDER.includes(c))
+    : [];
+  const active = [...new Set(known)];
+  if (active.length < MIN_ACTIVE) return { active: [...START_SET], log: [] };
   const log = Array.isArray(p['log']) ? p['log'].filter(isAnswer) : [];
-  return { activeCount, log };
+  return { active, log };
 }
 
 export function saveProgress(progress: MorseProgress): void {
@@ -129,12 +133,12 @@ export function saveStats(stats: MorseStatsMap): void {
   write(STATS_KEY, stats);
 }
 
-/** Wipes all Morse trainer data except settings. */
-export function resetProgress(): void {
+/** Wipes answer history and stats; the chosen characters and settings stay. */
+export function resetHistory(active: string[]): void {
   try {
-    localStorage.removeItem(PROGRESS_KEY);
     localStorage.removeItem(STATS_KEY);
   } catch {
     // Nothing stored to clear.
   }
+  saveProgress({ active, log: [] });
 }

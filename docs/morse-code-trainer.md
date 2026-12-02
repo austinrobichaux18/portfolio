@@ -1,10 +1,14 @@
 # Morse Code Trainer — plan and design rules
 
-Module at `/other-modules/morse-code`. Status (2026-12-01): **v1 merged to `master`; awaiting the user's play-test.**
+Module at `/other-modules/morse-code`. Status (2026-12-01): **v1 on `master`; stages, character grid and reset history added 2026-12-01.**
 
 ## Next steps (delete when done)
 
-1. The user plays it to judge feel and sound (merged to `master` 2026-12-01).
+1. **Offline: verify, don't assume.** The service worker (`ngsw-config.json`, scope `/other-modules/`) prefetches every `/*.js` chunk, so the page should work offline after one visit. Not yet checked: build, serve `dist/portfolio/browser`, load once, go offline (Chrome DevTools protocol `Network.emulateNetworkConditions`), reload. Speech needs an installed OS voice to work offline.
+2. **Type/tap mode bug (user, 2026-12-01: "typing/tapping mode doesnt seem to work"): not reproduced.** Headless Chrome tapping and key presses both grade and advance. Mode toggle moved out of collapsed Settings onto the main card. Ask the user what they saw (device, what happened) if it still fails.
+3. The user plays it to judge feel and sound.
+
+Headless checks: the scratch Chrome-protocol driver must stub `speechSynthesis` and `AudioContext`; `--mute-audio` does not silence the OS speech voice (user, 2026-12-01: "mute the site you're testing with").
 
 Built differently from the plan below: there is no Farnsworth spacing in v1 (single characters don't need it; it comes back with code groups). Esc ends a drill, replacing the Ctrl/Enter×2 keys. In Type mode, a grid of on-screen buttons for the active characters works on phones.
 
@@ -24,7 +28,9 @@ Learn to recognise Morse letters and numbers **by ear, instantly**. You hear a c
 ## Design rules (my calls, 2026-12-01; change any of them)
 
 1. **Character order: LCWO Koch order, letters and numbers only.** The order is `K M U R E S N A P T L W I J Z F O Y V G 5 Q 9 2 H 3 8 B 4 7 C 1 D 6 0 X`, which is LCWO's order with `. = , / ?` removed, since the user asked for letters and numbers. It starts with K and M: two medium-length shapes that sound nothing alike. E and T (single elements) come later, because hearing them first teaches nothing. Punctuation is a data flag (`punctuation: true` on those entries) and can be switched on later.
-2. **No dot-dash patterns in the training flow.** The letter appears only after you reveal it. Visual charts already live in the Reference Charts module.
+2. **Codes are shown after the reveal, never before.** User, 2026-12-01: "show code under letters in drill screen" and an "All characters" grid like the kana one "with their code under them", tap to add or remove any character. The code appears under the revealed letter (drill, learn, listen) and in the grid; nothing hints the code before you answer.
+9. **Stages** (user, 2026-12-01: "'stages' like morsecodemaster.com … to add the next few letters"). `KOCH_STAGES` in `morse-chars.ts` groups the Koch order into 13 stages of 2–5 characters (stage 1 = K M, last stage = punctuation `. , ? / =`). The − / + stepper sets the active set to stages 1..N; the 90% offer still adds one character at a time (Koch). Any active set is allowed (minimum 2).
+10. **Reset history** (user, 2026-12-01) erases stats and answers, keeping the chosen characters and settings. It sits under the grid with a confirm step.
 3. **Audio: Web Audio API sine tone, 600 Hz default (450–800 adjustable), 5 ms raised-cosine ramps** so the tone doesn't click. Character speed defaults to **20 wpm** (dit = 1200/wpm = 60 ms), adjustable from 15 to 30. It's slightly gentler than CW Academy's 25 and still too fast to count. Farnsworth gaps use the ARRL formula: `ta = (60c − 37.2s) / (c·s)` seconds, character gap = 3·ta/19, word gap = 7·ta/19.
 4. **Spoken answer:** after a reveal, the browser's `speechSynthesis` says the character ("Kay", "Five"). This is the call-and-response style of Morse Code Ninja, and it keeps the loop audio-first. It can be turned off. Where no voice is installed it is skipped quietly.
 5. **Self-grading is the default; typed answers are an option.** This follows the user's request and is also what morsecode.world's ICR trainer uses. Self-grading is only as honest as the learner is, so a **Type** mode (press the letter key, graded automatically, exact timing) is a toggle in settings.
