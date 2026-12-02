@@ -19,7 +19,7 @@ export const DEFAULT_SETTINGS: MorseSettings = {
   toneHz: 600,
   timeLimitMs: 2000,
   voice: true,
-  mode: 'self',
+  mode: 'type',
 };
 
 export const SETTING_LIMITS = {

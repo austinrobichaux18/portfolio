@@ -15,7 +15,8 @@
     <div class="offer" role="status">
       <span>
         <strong>{{ windowGoodPct() }}%</strong> on {{ active().length }} characters. Ready for
-        <strong class="offer-char">{{ nextChar() }}</strong
+        <strong class="offer-char">{{ nextChar() }}</strong>
+        <span class="offer-code">{{ code(nextChar()!) }}</span
         >?
       </span>
       <div class="offer-actions">
@@ -43,6 +44,7 @@
               (click)="hear(row.char)"
             >
               <span class="chip-char">{{ row.char }}</span>
+              <span class="chip-code">{{ code(row.char) }}</span>
               <span class="chip-stat">
                 @if (row.goodPct === null) {
                   new
@@ -56,6 +58,7 @@
           @if (nextChar(); as next) {
             <span class="chip next-chip" title="Next in the Koch order">
               <span class="chip-char">{{ next }}</span>
+              <span class="chip-code">{{ code(next) }}</span>
               <span class="chip-stat">next</span>
             </span>
           }
@@ -203,8 +206,8 @@
             </div>
           }
           <p class="hint">
-            On iPhone the silent switch mutes this page. Keys: Space reveal, J/→ got it, F/← missed,
-            R replay, Esc end. In typing mode just press the character.
+            On iPhone the silent switch mutes this page. Keys: Enter reveal, Space pause, J/→ got
+            it, F/← missed, R replay, Esc end. In typing mode just press the character.
           </p>
         </details>
       </div>
@@ -300,7 +303,13 @@
           <span class="row-label">{{ sessionLog().length }} answered</span>
         </div>
 
-        @if (phase() === 'revealed') {
+        @if (paused()) {
+          <div class="big-char hidden-char">❚❚</div>
+          <p class="verdict">Paused</p>
+          <button type="button" class="primary reveal" (click)="togglePause()">
+            Resume (Space)
+          </button>
+        } @else if (phase() === 'revealed') {
           <div
             class="big-char"
             [class.good]="result()?.good"
@@ -333,11 +342,26 @@
         } @else {
           <div class="big-char hidden-char" [class.pulse]="phase() === 'playing'">?</div>
           @if (settings().mode === 'self') {
-            <button type="button" class="primary reveal" (click)="reveal()">Reveal (Space)</button>
+            <button type="button" class="primary reveal" (click)="reveal()">Reveal (Enter)</button>
           }
         }
 
-        @if (settings().mode === 'type') {
+        @if (settings().mode === 'type' && !paused()) {
+          <label class="type-label" for="morse-type-box">Type what you hear</label>
+          <input
+            #typeBox
+            id="morse-type-box"
+            class="type-box"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="Type the letter"
+            [value]="phase() === 'revealed' ? (result()?.typed ?? '') : ''"
+            (keydown)="onTypeKey($event)"
+            (input)="onTypeInput($event)"
+          />
           <div class="answer-grid">
             @for (char of active(); track char) {
               <button
@@ -346,13 +370,19 @@
                 [disabled]="phase() === 'revealed'"
                 (click)="answer(char)"
               >
-                {{ char }}
+                <span>{{ char }}</span>
+                <span class="key-code">{{ code(char) }}</span>
               </button>
             }
           </div>
         }
 
-        <button type="button" class="ghost end" (click)="endSession()">End session (Esc)</button>
+        <div class="drill-actions">
+          @if (!paused()) {
+            <button type="button" class="ghost" (click)="togglePause()">Pause (Space)</button>
+          }
+          <button type="button" class="ghost" (click)="endSession()">End session (Esc)</button>
+        </div>
       </div>
     }
 
@@ -383,6 +413,7 @@
             @for (m of summary().missed; track m.char) {
               <button type="button" class="chip weak" (click)="hear(m.char)">
                 <span class="chip-char">{{ m.char }}</span>
+                <span class="chip-code">{{ code(m.char) }}</span>
                 <span class="chip-stat">×{{ m.misses }}</span>
               </button>
             }

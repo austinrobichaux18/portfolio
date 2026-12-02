@@ -1350,7 +1350,7 @@ export const projects: Project[] = [
 
         overview: [
             'A tool for learning Morse letters and numbers by ear, following the Koch method used by LCWO and CW Academy: start with two characters sent too fast to count dits, and add one more only once the current set is reliably recognised.',
-            'There are no dot-dash charts in the training flow. A character plays, the learner names it, reveals it (the browser voice says it aloud) and grades themselves, or switches to Type mode for automatic grading. A passive Listen mode loops tone and voice for practice away from the keyboard.'
+            'There are no dot-dash charts in the training flow. A character plays and the learner types it into an answer box (or taps an answer button on a phone), graded automatically against a time limit, or switches to self-grading: name it, reveal it (the browser voice says it aloud) and mark it right or wrong. A passive Listen mode loops tone and voice for practice away from the keyboard.'
         ],
 
         myRole:

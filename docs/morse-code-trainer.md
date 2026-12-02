@@ -4,8 +4,7 @@ Module at `/other-modules/morse-code`. Status (2026-12-01): **v1 on `master`; st
 
 ## Next steps (delete when done)
 
-1. **Type/tap mode bug (user, 2026-12-01: "typing/tapping mode doesnt seem to work"): not reproduced.** Headless Chrome tapping and key presses both grade and advance. Mode toggle moved out of collapsed Settings onto the main card. Ask the user what they saw (device, what happened) if it still fails.
-2. The user plays it to judge feel and sound.
+1. The user plays it to judge feel and sound, including the new type box, pause, and codes under every letter.
 
 **Offline works (checked 2026-12-01):** production build served from `dist/portfolio/browser`, one visit to `/other-modules/morse-code`, then server stopped and Chrome set offline: the reload came entirely from the service worker (document, `main`, styles, lazy chunks) and a drill started. Speech still needs an installed OS voice offline. A scratch static server must `path.resolve` its root on Windows, or every request falls through to `index.html` and nothing renders.
 
@@ -29,16 +28,17 @@ Learn to recognise Morse letters and numbers **by ear, instantly**. You hear a c
 ## Design rules (my calls, 2026-12-01; change any of them)
 
 1. **Character order: LCWO Koch order, letters and numbers only.** The order is `K M U R E S N A P T L W I J Z F O Y V G 5 Q 9 2 H 3 8 B 4 7 C 1 D 6 0 X`, which is LCWO's order with `. = , / ?` removed, since the user asked for letters and numbers. It starts with K and M: two medium-length shapes that sound nothing alike. E and T (single elements) come later, because hearing them first teaches nothing. Punctuation is a data flag (`punctuation: true` on those entries) and can be switched on later.
-2. **Codes are shown after the reveal, never before.** User, 2026-12-01: "show code under letters in drill screen" and an "All characters" grid like the kana one "with their code under them", tap to add or remove any character. The code appears under the revealed letter (drill, learn, listen) and in the grid; nothing hints the code before you answer.
+2. **Every letter on screen shows its code under it.** User, 2026-12-01: "show code under letters in drill screen", an "All characters" grid like the kana one "with their code under them", then "show their code under the letters in all screens". So codes sit under the revealed letter (drill, learn, listen), the grid, the setup chips, the results chips, the offer banner and the Type-mode answer buttons. The hidden "?" during a round never shows one. **Trade-off:** codes on the answer buttons let a learner match by counting dits, which research point 1 warns against. If that becomes a crutch, drop `key-code` from the answer buttons.
 3. **Stages: one character each** (user, 2026-12-01: "Stage should add the 1 next letter"; this replaces the earlier groups of 2–5). `KOCH_STAGES` in `morse-chars.ts` is stage 1 = K M, then one stage per next character in `KOCH_ORDER` (40 stages, punctuation `. , ? / =` last). The − / + stepper sets the active set to the first N stages. Any active set is allowed (minimum 2).
 4. **The order is not official.** User asked 2026-12-01 "Is the order here the official order?" No: no official Koch order exists and Koch's own 1936 order isn't preserved (research point 6). This is LCWO's order (from G4FON), the most widely used, with its punctuation moved to the end.
 5. **Reset history** (user, 2026-12-01) erases stats and answers, keeping the chosen characters and settings. It sits under the grid with a confirm step.
 6. **Audio: Web Audio API sine tone, 600 Hz default (450–800 adjustable), 5 ms raised-cosine ramps** so the tone doesn't click. Character speed defaults to **20 wpm** (dit = 1200/wpm = 60 ms), adjustable from 15 to 30. It's slightly gentler than CW Academy's 25 and still too fast to count. Farnsworth gaps use the ARRL formula: `ta = (60c − 37.2s) / (c·s)` seconds, character gap = 3·ta/19, word gap = 7·ta/19.
 7. **Spoken answer:** after a reveal, the browser's `speechSynthesis` says the character ("Kay", "Five"). This is the call-and-response style of Morse Code Ninja, and it keeps the loop audio-first. It can be turned off. Where no voice is installed it is skipped quietly.
-8. **Self-grading is the default; typed answers are an option.** This follows the user's request and is also what morsecode.world's ICR trainer uses. Self-grading is only as honest as the learner is, so a **Type** mode (press the letter key, graded automatically, exact timing) is a toggle on the main card.
-9. **Speed counts toward the score.** A "good" answer is a correct one given within the **time limit (default 2.0 s from the end of the tone; adjustable 0.8–3 s)**. 2 s matches CW Academy's 6 wpm start, about one character every two seconds. If time runs out, the answer reveals itself and counts as a miss. Answers under **1.0 s are marked "instant"**, a goal that sits just above the 600 ms ICR target once you add the button press.
-10. **The next character is offered, never added automatically.** When the gate below is met, a banner reads "90% on 6 characters — add **A**?" with buttons [Add A] and [Keep practising]. You can also add or remove characters by hand at any time.
-11. **Module group:** add a new `ModuleGroup` value, `'Radio'`.
+8. **Type mode is the default; self-grading is the option** (user, 2026-12-01: "should look more like a textbox - i didnt realize i could type there. Use typing mode by default"). The drill shows a real text box ("Type what you hear"), focused each round on mouse/keyboard devices; on touch screens it isn't auto-focused so the on-screen keyboard doesn't cover the answer buttons. Keys pressed anywhere on the page also answer. Self-grading (Reveal, then ✓/✗, as on morsecode.world) is the other choice on the main card's mode toggle.
+9. **Space pauses the drill** (user, 2026-12-01: "space should pause the game"); a Pause button does the same on phones. Pausing stops the sound and the time limit; resuming replays the interrupted character from the start, so its time stays fair. Enter reveals in self-grade mode (Space used to).
+10. **Speed counts toward the score.** A "good" answer is a correct one given within the **time limit (default 2.0 s from the end of the tone; adjustable 0.8–3 s)**. 2 s matches CW Academy's 6 wpm start, about one character every two seconds. If time runs out, the answer reveals itself and counts as a miss. Answers under **1.0 s are marked "instant"**, a goal that sits just above the 600 ms ICR target once you add the button press.
+11. **The next character is offered, never added automatically.** When the gate below is met, a banner reads "90% on 6 characters — add **A**?" with buttons [Add A] and [Keep practising]. You can also add or remove characters by hand at any time.
+12. **Module group:** add a new `ModuleGroup` value, `'Radio'`.
 
 ## Readiness gate ("90% retention")
 
@@ -57,12 +57,12 @@ The numbers live in one exported config object in the engine, so they are easy t
 2. **Learn new character.** Opens automatically when a character is added. It plays the tone, then the voice says the letter, on a loop with a short gap: "listen on repeat". Tap to stop, then "Start drill".
 3. **Drill (the core loop).**
    1. A random character from the active set plays.
-   2. You name it aloud or in your head and tap **Reveal** (Space). This stops the timer.
+   2. You name it aloud or in your head and tap **Reveal** (Enter). This stops the timer.
    3. The letter appears large, the voice says it, and you can hit Replay (R) to hear it again.
    4. You grade it: **✓ Got it** (J or →) or **✗ Missed** (F or ←). In Type mode, steps 2–4 collapse into one key press.
    5. The next character plays about 400 ms later.
    - A small bar shows the rolling 50-answer good%, with the 90% mark on it.
-   - Ctrl pauses and Enter twice ends the session, like the other trainers.
+   - Space pauses and Esc ends the session.
 4. **Listen mode** (passive, no grading). Loops tone → pause → voice through the active set, for practice while walking or commuting. It is cheap to build on the same player.
 5. **Results.** Shows good%, instant%, median time, slowest and most-missed characters, and the readiness status ("12 more good answers to unlock").
 

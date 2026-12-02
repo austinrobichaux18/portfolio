@@ -6,11 +6,13 @@
 import {
   Component,
   DestroyRef,
+  ElementRef,
   HostListener,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AnalyticsService } from '../../../../app/core/services/analytics';
@@ -98,6 +100,9 @@ export class MorseCode {
   protected readonly loopChar = signal<string | null>(null);
   protected readonly loopRevealed = signal(false);
   protected readonly looping = signal(false);
+  /** Drill paused with Space: sound and the time limit stop until resumed. */
+  protected readonly paused = signal(false);
+  private readonly typeBox = viewChild<ElementRef<HTMLInputElement>>('typeBox');
   protected readonly confirmingReset = signal(false);
 
   protected readonly active = computed(() => this.progress().active);
@@ -343,21 +348,39 @@ export class MorseCode {
     this.viewState.set('setup');
   }
 
-  private async nextRound(): Promise<void> {
+  /** Pauses or resumes the drill. A round cut off mid-way replays its character from the start. */
+  protected togglePause(): void {
+    if (this.viewState() !== 'drill') return;
+    if (!this.paused()) {
+      this.halt();
+      this.paused.set(true);
+      return;
+    }
+    this.paused.set(false);
+    if (this.phase() !== 'revealed') void this.nextRound(true);
+    else if (this.result()) void this.nextRound();
+    // self mode, revealed but not graded: the grade buttons are waiting
+  }
+
+  private async nextRound(repeat = false): Promise<void> {
     const token = ++this.run;
     this.clearLimitTimer();
     const s = this.settings();
-    const char = pickNextChar(
-      this.active(),
-      this.stats(),
-      this.current(),
-      this.newestChar(),
-      s.timeLimitMs,
-      Date.now(),
-    );
+    const char =
+      repeat && this.current()
+        ? this.current()!
+        : pickNextChar(
+            this.active(),
+            this.stats(),
+            this.current(),
+            this.newestChar(),
+            s.timeLimitMs,
+            Date.now(),
+          );
     this.current.set(char);
     this.result.set(null);
     this.phase.set('playing');
+    this.focusTypeBox();
     const finished = await this.audio.play(morseChar(char).code, s.wpm, s.toneHz);
     if (!finished || token !== this.run || this.phase() !== 'playing') return;
     this.phase.set('waiting');
@@ -371,7 +394,7 @@ export class MorseCode {
   }
 
   protected reveal(): void {
-    if (this.phase() === 'revealed' || this.settings().mode !== 'self') return;
+    if (this.paused() || this.phase() === 'revealed' || this.settings().mode !== 'self') return;
     const ms = this.elapsed();
     this.clearLimitTimer();
     this.phase.set('revealed');
@@ -380,14 +403,14 @@ export class MorseCode {
   }
 
   protected async grade(correct: boolean): Promise<void> {
-    if (this.phase() !== 'revealed' || this.result()) return;
+    if (this.paused() || this.phase() !== 'revealed' || this.result()) return;
     this.record(correct, this.pendingMs, false);
     const token = this.run;
     if ((await this.audio.wait(NEXT_DELAY_MS)) && token === this.run) void this.nextRound();
   }
 
   protected async answer(char: string): Promise<void> {
-    if (this.settings().mode !== 'type' || this.phase() === 'revealed') return;
+    if (this.paused() || this.settings().mode !== 'type' || this.phase() === 'revealed') return;
     const current = this.current();
     if (!current) return;
     const ms = this.elapsed();
@@ -411,9 +434,41 @@ export class MorseCode {
 
   protected replay(): void {
     const char = this.current();
-    if (this.phase() !== 'revealed' || !char) return;
+    if (this.paused() || this.phase() !== 'revealed' || !char) return;
     const s = this.settings();
     void this.audio.play(morseChar(char).code, s.wpm, s.toneHz);
+  }
+
+  /**
+   * Type mode: focus the answer box so keys land there. Only with a mouse/keyboard; on touch
+   * screens focusing would pop the on-screen keyboard over the answer buttons.
+   */
+  private focusTypeBox(): void {
+    if (this.settings().mode !== 'type' || !window.matchMedia?.('(pointer: fine)')?.matches) return;
+    setTimeout(() => this.typeBox()?.nativeElement.focus());
+  }
+
+  /** Type box keys: a character answers, Space pauses, Esc ends. */
+  protected onTypeKey(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const upper = event.key.toUpperCase();
+    if (event.key === 'Escape') {
+      this.endSession();
+    } else if (event.key === ' ') {
+      event.preventDefault();
+      this.togglePause();
+    } else if (event.key.length === 1) {
+      event.preventDefault();
+      if (KOCH_ORDER.includes(upper)) void this.answer(upper);
+    }
+  }
+
+  /** Type box text from on-screen keyboards, which often send no usable key code. */
+  protected onTypeInput(event: Event): void {
+    const box = event.target as HTMLInputElement;
+    const upper = box.value.slice(-1).toUpperCase();
+    box.value = '';
+    if (KOCH_ORDER.includes(upper)) void this.answer(upper);
   }
 
   private sayCurrent(): void {
@@ -448,6 +503,7 @@ export class MorseCode {
     this.clearLimitTimer();
     this.audio.stop();
     this.looping.set(false);
+    this.paused.set(false);
   }
 
   private clearLimitTimer(): void {
@@ -495,6 +551,12 @@ export class MorseCode {
     }
     if (view !== 'drill') return;
 
+    if (key === ' ') {
+      event.preventDefault();
+      this.togglePause();
+      return;
+    }
+    if (this.paused()) return;
     if (this.settings().mode === 'type') {
       const upper = key.toUpperCase();
       if (key.length === 1 && KOCH_ORDER.includes(upper)) {
@@ -503,7 +565,7 @@ export class MorseCode {
       }
       return;
     }
-    if (key === ' ' || key === 'Enter') {
+    if (key === 'Enter') {
       event.preventDefault();
       this.reveal();
     } else if (key === 'j' || key === 'J' || key === 'ArrowRight') {

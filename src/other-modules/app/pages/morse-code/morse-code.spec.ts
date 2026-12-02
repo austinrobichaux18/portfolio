@@ -45,7 +45,46 @@ describe('MorseCode', () => {
     expect(fixture.nativeElement.textContent).toContain('Start drill');
   });
 
+  it('defaults to typing mode with a visible answer box', async () => {
+    await create();
+    c['startDrill']();
+    await flush();
+    fixture.detectChanges();
+    expect(c['settings']().mode).toBe('type');
+    expect(fixture.nativeElement.querySelector('input.type-box')).not.toBeNull();
+  });
+
+  it('Space pauses the drill and blocks answers until resumed, which replays the same character', async () => {
+    await create();
+    c['startDrill']();
+    await flush();
+    const char = c['current']();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    expect(c['paused']()).toBe(true);
+    await Promise.race([c['answer'](char!), flush()]);
+    expect(c['sessionLog']().length).toBe(0);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    expect(c['paused']()).toBe(false);
+    expect(c['current']()).toBe(char);
+  });
+
+  it('pausing stops the time limit', async () => {
+    await create();
+    vi.useFakeTimers();
+    try {
+      c['startDrill']();
+      await vi.advanceTimersByTimeAsync(0);
+      c['togglePause']();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(c['result']()).toBeNull();
+      expect(c['sessionLog']().length).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('self-grades a round: reveal, then grade records a good answer', async () => {
+    localStorage.setItem('other-modules-morse:settings', JSON.stringify({ mode: 'self' }));
     await create();
     c['startDrill']();
     await flush();
@@ -99,7 +138,10 @@ describe('MorseCode', () => {
       at: now,
     }));
     const stats = log.reduce((s, a) => addToStats(s, a), {});
-    localStorage.setItem('other-modules-morse:progress', JSON.stringify({ active: ['K', 'M'], log }));
+    localStorage.setItem(
+      'other-modules-morse:progress',
+      JSON.stringify({ active: ['K', 'M'], log }),
+    );
     localStorage.setItem('other-modules-morse:stats', JSON.stringify(stats));
     await create();
     expect(c['showOffer']()).toBe(true);
