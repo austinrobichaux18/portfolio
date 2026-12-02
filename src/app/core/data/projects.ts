@@ -381,7 +381,7 @@ export const projects: Project[] = [
         ],
 
         status:
-            'In development',
+            'Complete',
 
         result:
             'A GPU-drawn reader that holds 60 fps on a OnePlus Nord N20, over an engine-free core library covered by 130+ unit tests.',
@@ -471,12 +471,21 @@ export const projects: Project[] = [
         ],
 
         status:
-            'In development',
+            'Complete',
 
         result:
             'Measured at about 1% battery per hour on a OnePlus Nord N20 with the screen off; the app\'s own process uses about 0.1 s of CPU per hour of playback.',
 
         link: '/projects/sleepfan',
+
+        gallery: {
+            phone: true,
+            images: [
+                { src: '/images/projects/sleepfan/sleepfan-playing.webp', alt: 'Now-playing card for Ocean waves with a pause button, above a grid of 19 sound tiles with the playing tile ringed in orange' },
+                { src: '/images/projects/sleepfan/sleepfan-sounds.webp', alt: 'Main screen before playing: Box fan ready with a big play button, the sound grid and a volume slider' },
+                { src: '/images/projects/sleepfan/sleepfan-lock-screen.webp', alt: 'Lock screen media controls showing Ocean waves playing with a pause button' }
+            ]
+        },
 
         overview: [
             'SleepFan is an Android app that plays fan, brown-noise, machine and nature sounds to sleep to. One screen: a now-playing card with a big play button, a grid of sound tiles and a volume slider. Sound keeps playing with the phone locked and after the app is swiped away, until it is stopped from the app, the notification or the lock screen.',
