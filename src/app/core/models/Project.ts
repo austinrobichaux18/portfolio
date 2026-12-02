@@ -13,6 +13,9 @@ export interface Project {
     /** Tile picture on /projects (site-relative webp). */
     image?: string;
 
+    /** CSS object-position for the tile picture; default 'top left'. Use 'top center' when the subject sits mid-image, since phone tiles crop wide pictures hard. */
+    imageFocus?: string;
+
     /** Bento tile size on /projects: large = 2x2, wide = 2x1, tall = 1x2; omitted = 1x1. */
     tile?: 'large' | 'wide' | 'tall';
 

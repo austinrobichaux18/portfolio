@@ -803,6 +803,8 @@ export const projects: Project[] = [
 
         image: '/images/projects/tiles/kana.webp',
 
+        imageFocus: 'top center',
+
         tile: 'wide',
 
         title: 'Japanese Kana Trainer',

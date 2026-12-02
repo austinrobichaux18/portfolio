@@ -1,6 +1,6 @@
 <ng-template #body>
     @if (project.image) {
-        <img [src]="project.image" alt="" loading="lazy" decoding="async" />
+        <img [src]="project.image" [style.object-position]="project.imageFocus" alt="" loading="lazy" decoding="async" />
     }
 
     @if (project.status) {
