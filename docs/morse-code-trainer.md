@@ -1,0 +1,96 @@
+# Morse Code Trainer — plan and design rules
+
+Planned module at `/other-modules/morse-code`. Status: **planned, not built** (2026-12-01).
+
+## Purpose
+
+Learn to recognise Morse letters and numbers **by ear, instantly**. You hear a character, name it, check yourself and grade it. Once the set you know is at 90%, the trainer offers you the next character. (User, 2026-12-01: "audio-first methodology. Present letters/numbers in logical fashion as per research and let them listen to them on repeat and grade themselves. speed is key. once they get 90% retention suggest next letter".)
+
+## What the research says
+
+1. **Learn sounds, never charts.** Ludwig Koch (1936) taught characters as sound shapes and found that learning from a visual chart of dots and dashes slows people down. CW Academy's method rests on each character having "a single unique sound", heard rather than counted. Sources: [Koch 1936 summary](https://longislandcwclub.org/wp-content/uploads/2022/11/EXECUTIVE-SUMMARY-KOCH-1936.pdf), [CWA Advisor Manual](https://cwops.org/wp-content/uploads/2021/07/CWA_Advisor_Manual.pdf).
+2. **Full speed from day one.** Characters are sent fast so you can't count dits. CW Academy: "a character speed of 25wpm … Students need to be hearing the speed at a rate where it is difficult to count dits and dahs", with Farnsworth spacing for an effective speed that starts at 6 wpm. Source: [CW Academy Fundamental Curriculum v2.0](https://cwops.org/wp-content/uploads/2025/04/CW-Academy-Fundamental-Curriculum-v2.0.pdf).
+3. **Koch method: start with 2 characters and add one at 90%.** Accuracy drops when a new character comes in, then climbs back past 90% before the next one is added. Koch reportedly got a class to 12 wpm copy in about 13.5–14 hours (sources disagree slightly). Sources: [KA1DDB Koch instructions](https://www.qsl.net/ka1ddb/kochinstructions.html), [Hackaday on Koch](https://hackaday.com/2020/02/21/learning-morse-code-the-ludwig-koch-way).
+4. **Speed of recognition is the actual skill (ICR, Instant Character Recognition).** morsecode.world defines ICR as "a total response time of less than 600ms", and its adaptive trainer uses self-grading (Y/N keys after you say the letter) and favours the characters you are slowest at. Source: [Adaptive ICR Trainer](https://morsecode.world/international/trainer/adaptive-icr.html).
+5. **Spaced practice works better.** Koch: "The more number of repetitions are distributed, spaced apart in time, the faster one learns and the better one retains." Short daily sessions are better than one long session (CW Academy homework is a few minutes per exercise, every day).
+6. **Gap in the evidence:** I found no peer-reviewed modern study of the Koch order or the 90% threshold. Both are long-standing practice (LCWO, G4FON, CW Academy, morsecode.world), not tested science. Neither the 1936 report nor its summary gives the order; the common one comes from G4FON and LCWO.
+
+## Design rules (my calls, 2026-12-01; change any of them)
+
+1. **Character order: LCWO Koch order, letters and numbers only.** The order is `K M U R E S N A P T L W I J Z F O Y V G 5 Q 9 2 H 3 8 B 4 7 C 1 D 6 0 X`, which is LCWO's order with `. = , / ?` removed, since the user asked for letters and numbers. It starts with K and M: two medium-length shapes that sound nothing alike. E and T (single elements) come later, because hearing them first teaches nothing. Punctuation is a data flag (`punctuation: true` on those entries) and can be switched on later.
+2. **No dot-dash patterns in the training flow.** The letter appears only after you reveal it. Visual charts already live in the Reference Charts module.
+3. **Audio: Web Audio API sine tone, 600 Hz default (450–800 adjustable), 5 ms raised-cosine ramps** so the tone doesn't click. Character speed defaults to **20 wpm** (dit = 1200/wpm = 60 ms), adjustable from 15 to 30. It's slightly gentler than CW Academy's 25 and still too fast to count. Farnsworth gaps use the ARRL formula: `ta = (60c − 37.2s) / (c·s)` seconds, character gap = 3·ta/19, word gap = 7·ta/19.
+4. **Spoken answer:** after a reveal, the browser's `speechSynthesis` says the character ("Kay", "Five"). This is the call-and-response style of Morse Code Ninja, and it keeps the loop audio-first. It can be turned off. Where no voice is installed it is skipped quietly.
+5. **Self-grading is the default; typed answers are an option.** This follows the user's request and is also what morsecode.world's ICR trainer uses. Self-grading is only as honest as the learner is, so a **Type** mode (press the letter key, graded automatically, exact timing) is a toggle in settings.
+6. **Speed counts toward the score.** A "good" answer is a correct one given within the **time limit (default 2.0 s from the end of the tone; adjustable 0.8–3 s)**. 2 s matches CW Academy's 6 wpm start, about one character every two seconds. If time runs out, the answer reveals itself and counts as a miss. Answers under **1.0 s are marked "instant"**, a goal that sits just above the 600 ms ICR target once you add the button press.
+7. **The next character is offered, never added automatically.** When the gate below is met, a banner reads "90% on 6 characters — add **A**?" with buttons [Add A] and [Keep practising]. You can also add or remove characters by hand at any time.
+8. **Module group:** add a new `ModuleGroup` value, `'Radio'`.
+
+## Readiness gate ("90% retention")
+
+All of these must hold for the active set:
+
+- At least **50 graded answers** since the last character was added. This gives the post-unlock dip time to recover.
+- **≥ 90% good** (correct and within the time limit) over the **last 50 answers**.
+- **Every active character** has at least 5 attempts among its last 10, with ≥ 80% good. One weak letter can't hide behind easy ones.
+- **At least 20 of those 50 answers are from today's session.** This makes the gate measure retention after a break, not only short-term recall, since yesterday's streak alone can't unlock a character.
+
+The numbers live in one exported config object in the engine, so they are easy to tune once the user has played it.
+
+## Screens
+
+1. **Home/setup.** Shows the active set as chips with a per-character good% and median time, the next character in line, a Start button, and settings (speed, tone, time limit, voice on/off, self-grade/type).
+2. **Learn new character.** Opens automatically when a character is added. It plays the tone, then the voice says the letter, on a loop with a short gap: "listen on repeat". Tap to stop, then "Start drill".
+3. **Drill (the core loop).**
+   1. A random character from the active set plays.
+   2. You name it aloud or in your head and tap **Reveal** (Space). This stops the timer.
+   3. The letter appears large, the voice says it, and you can hit Replay (R) to hear it again.
+   4. You grade it: **✓ Got it** (J or →) or **✗ Missed** (F or ←). In Type mode, steps 2–4 collapse into one key press.
+   5. The next character plays about 400 ms later.
+   - A small bar shows the rolling 50-answer good%, with the 90% mark on it.
+   - Ctrl pauses and Enter twice ends the session, like the other trainers.
+4. **Listen mode** (passive, no grading). Loops tone → pause → voice through the active set, for practice while walking or commuting. It is cheap to build on the same player.
+5. **Results.** Shows good%, instant%, median time, slowest and most-missed characters, and the readiness status ("12 more good answers to unlock").
+
+## Character selection
+
+The selector reuses the weighted-Laplace pattern from `note-selector.ts`, with these adjustments:
+
+- Weight = (misses + 1) / (attempts + 2), plus a **slowness** term (median time ÷ time limit), plus a **staleness** boost for characters not heard recently (spaced practice).
+- While a new character has fewer than 20 attempts, it gets about 30% of draws, so it is heard a lot without flooding the session.
+- The same character is never played twice in a row.
+
+## Phones
+
+- Big thumb buttons: Reveal, then ✓ / ✗ side by side. Mobile layout rules from Phrase Cards apply (no horizontal scroll, works in landscape).
+- `AudioContext` is created and resumed on the first tap, as browsers require. On iOS the hardware silent switch mutes Web Audio; the setup screen shows a one-line note about it.
+- Wake Lock is held during a drill (same helper approach as Phrase Cards).
+- Works offline through the existing `/other-modules/` service worker. Tones are synthesised, so there are no audio files; voice depends on the device having one installed.
+
+## Files (follows the Other Modules blueprint)
+
+- `core/models/MorseChar.ts`: `{ char, code, kochIndex, spoken, punctuation? }`.
+- `core/models/MorseStats.ts`: per character, `{ attempts, good, recent: {good, ms, at}[] }` (last 10), plus a session summary.
+- `core/data/morse-chars.ts`: `KOCH_ORDER`, the code table, and spoken names.
+- `pages/morse-code/`:
+  - `morse-timing.ts`: character + wpm + Farnsworth → list of on/off durations. Pure.
+  - `morse-readiness.ts`: the gate above. Pure.
+  - `morse-selector.ts`: picks the next character. Pure.
+  - `morse-storage.ts`: localStorage `other-modules-morse:*` (settings, active count, stats, sessions).
+  - `morse-audio.ts`: thin Web Audio and speechSynthesis wrapper. The only untested file; it is mocked in the component spec.
+  - `morse-code.ts/.html/.scss`: page with viewState `'setup' | 'learn' | 'drill' | 'listen' | 'results'`.
+- Specs: timing (PARIS = 50 dits at the given wpm; Farnsworth gaps), data (36 unique characters, valid codes, order complete), readiness (each gate condition, plus the post-unlock reset), selector (no repeats, new-character share, weighting), storage (round trip and corrupt-data fallback), and component create.
+- Registration: the `Module.ts` group, a `modules.ts` entry, the route in `other-modules.routes.ts`, and a case study in `src/app/core/data/projects.ts` (focus on the tech: Web Audio scheduling, the Koch gate, adaptive selection).
+
+## Later (not in v1)
+
+1. **Code groups / copy practice:** random groups of 3–5 characters from the active set at Farnsworth effective speed, typed back (the real Koch exercise). Add once single-character ICR feels solid.
+2. **Words and callsigns** (common English and ham words, like CW Academy's later homework).
+3. **Speed ramp:** offer +2 wpm character speed once the whole set is at 90%.
+4. **Punctuation and prosigns** (`. , ? / =`, `<BT>`, `<AR>`, `<SK>`).
+5. **Sending practice** with a tap key on screen, graded by timing.
+6. **Mic answers** (say the letter, like morsecode.world). Speech recognition is unreliable and Chrome-only, so it stays deferred.
+
+## Ideas (not requested)
+
+- A daily streak and "minutes today" counter, since short daily sessions are the method.
