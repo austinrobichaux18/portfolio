@@ -4,7 +4,7 @@ Module at `/other-modules/morse-code`. Status (2026-12-01): **v1 on `master`; st
 
 ## Next steps (delete when done)
 
-1. The user plays it to judge feel and sound, including the new type box, pause, and codes under every letter.
+1. The user plays it to judge feel and sound, including the type box, wait-for-Next and codes under every letter.
 
 **Offline works (checked 2026-12-01):** production build served from `dist/portfolio/browser`, one visit to `/other-modules/morse-code`, then server stopped and Chrome set offline: the reload came entirely from the service worker (document, `main`, styles, lazy chunks) and a drill started. Speech still needs an installed OS voice offline. A scratch static server must `path.resolve` its root on Windows, or every request falls through to `index.html` and nothing renders.
 
@@ -35,7 +35,7 @@ Learn to recognise Morse letters and numbers **by ear, instantly**. You hear a c
 6. **Audio: Web Audio API sine tone, 600 Hz default (450–800 adjustable), 5 ms raised-cosine ramps** so the tone doesn't click. Character speed defaults to **20 wpm** (dit = 1200/wpm = 60 ms), adjustable from 15 to 30. It's slightly gentler than CW Academy's 25 and still too fast to count. Farnsworth gaps use the ARRL formula: `ta = (60c − 37.2s) / (c·s)` seconds, character gap = 3·ta/19, word gap = 7·ta/19.
 7. **Spoken answer:** after a reveal, the browser's `speechSynthesis` says the character ("Kay", "Five"). This is the call-and-response style of Morse Code Ninja, and it keeps the loop audio-first. It can be turned off. Where no voice is installed it is skipped quietly.
 8. **Type mode is the default; self-grading is the option** (user, 2026-12-01: "should look more like a textbox - i didnt realize i could type there. Use typing mode by default"). The drill shows a real text box ("Type what you hear"), focused each round on mouse/keyboard devices; on touch screens it isn't auto-focused so the on-screen keyboard doesn't cover the answer buttons. Keys pressed anywhere on the page also answer. Self-grading (Reveal, then ✓/✗, as on morsecode.world) is the other choice on the main card's mode toggle.
-9. **Space pauses the drill** (user, 2026-12-01: "space should pause the game"); a Pause button does the same on phones. Pausing stops the sound and the time limit; resuming replays the interrupted character from the start, so its time stays fair. Enter reveals in self-grade mode (Space used to).
+9. **Nothing advances on a timer, so there is no pause** (user, 2026-12-01: "pause shouldnt change the view. dont do the 1second timeout. just wait on that screen. then we dont need a pause actually"). After a typed answer or a timed-out round, the letter, code and verdict stay up until Space/Enter or **Next**; R replays it. Walking away costs at most one timed-out miss. Self-grade mode moves on about 400 ms after you grade, since grading is already your keypress. Enter reveals in self-grade mode.
 10. **Speed counts toward the score.** A "good" answer is a correct one given within the **time limit (default 2.0 s from the end of the tone; adjustable 0.8–3 s)**. 2 s matches CW Academy's 6 wpm start, about one character every two seconds. If time runs out, the answer reveals itself and counts as a miss. Answers under **1.0 s are marked "instant"**, a goal that sits just above the 600 ms ICR target once you add the button press.
 11. **The next character is offered, never added automatically.** When the gate below is met, a banner reads "90% on 6 characters — add **A**?" with buttons [Add A] and [Keep practising]. You can also add or remove characters by hand at any time.
 12. **Module group:** add a new `ModuleGroup` value, `'Radio'`.
@@ -60,9 +60,9 @@ The numbers live in one exported config object in the engine, so they are easy t
    2. You name it aloud or in your head and tap **Reveal** (Enter). This stops the timer.
    3. The letter appears large, the voice says it, and you can hit Replay (R) to hear it again.
    4. You grade it: **✓ Got it** (J or →) or **✗ Missed** (F or ←). In Type mode, steps 2–4 collapse into one key press.
-   5. The next character plays about 400 ms later.
+   5. Self-grade: the next character plays about 400 ms after grading. Type mode and timeouts: the answer stays up until Space/Enter or Next.
    - A small bar shows the rolling 50-answer good%, with the 90% mark on it.
-   - Space pauses and Esc ends the session.
+   - Esc ends the session.
 4. **Listen mode** (passive, no grading). Loops tone → pause → voice through the active set, for practice while walking or commuting. It is cheap to build on the same player.
 5. **Results.** Shows good%, instant%, median time, slowest and most-missed characters, and the readiness status ("12 more good answers to unlock").
 

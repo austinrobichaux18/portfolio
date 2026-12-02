@@ -56,9 +56,6 @@ interface RoundResult {
 /** Answers faster than this are "instant" (plan: just above the 600 ms ICR target). */
 export const INSTANT_MS = 1000;
 const NEXT_DELAY_MS = 400;
-const TIMEOUT_SHOW_MS = 1500;
-const TYPED_RIGHT_SHOW_MS = 700;
-const TYPED_WRONG_SHOW_MS = 1600;
 const LEARN_LOOPS = 15;
 
 @Component({
@@ -100,8 +97,8 @@ export class MorseCode {
   protected readonly loopChar = signal<string | null>(null);
   protected readonly loopRevealed = signal(false);
   protected readonly looping = signal(false);
-  /** Drill paused with Space: sound and the time limit stop until resumed. */
-  protected readonly paused = signal(false);
+  /** A typed or timed-out answer is on screen; the drill waits for Space/Enter or Next. */
+  protected readonly awaitingNext = signal(false);
   private readonly typeBox = viewChild<ElementRef<HTMLInputElement>>('typeBox');
   protected readonly confirmingReset = signal(false);
 
@@ -348,35 +345,24 @@ export class MorseCode {
     this.viewState.set('setup');
   }
 
-  /** Pauses or resumes the drill. A round cut off mid-way replays its character from the start. */
-  protected togglePause(): void {
-    if (this.viewState() !== 'drill') return;
-    if (!this.paused()) {
-      this.halt();
-      this.paused.set(true);
-      return;
-    }
-    this.paused.set(false);
-    if (this.phase() !== 'revealed') void this.nextRound(true);
-    else if (this.result()) void this.nextRound();
-    // self mode, revealed but not graded: the grade buttons are waiting
+  /** Moves on from a shown answer. Nothing advances on a timer, so the drill never needs a pause. */
+  protected next(): void {
+    if (this.viewState() === 'drill' && this.awaitingNext()) void this.nextRound();
   }
 
-  private async nextRound(repeat = false): Promise<void> {
+  private async nextRound(): Promise<void> {
     const token = ++this.run;
     this.clearLimitTimer();
+    this.awaitingNext.set(false);
     const s = this.settings();
-    const char =
-      repeat && this.current()
-        ? this.current()!
-        : pickNextChar(
-            this.active(),
-            this.stats(),
-            this.current(),
-            this.newestChar(),
-            s.timeLimitMs,
-            Date.now(),
-          );
+    const char = pickNextChar(
+      this.active(),
+      this.stats(),
+      this.current(),
+      this.newestChar(),
+      s.timeLimitMs,
+      Date.now(),
+    );
     this.current.set(char);
     this.result.set(null);
     this.phase.set('playing');
@@ -394,7 +380,7 @@ export class MorseCode {
   }
 
   protected reveal(): void {
-    if (this.paused() || this.phase() === 'revealed' || this.settings().mode !== 'self') return;
+    if (this.phase() === 'revealed' || this.settings().mode !== 'self') return;
     const ms = this.elapsed();
     this.clearLimitTimer();
     this.phase.set('revealed');
@@ -403,14 +389,14 @@ export class MorseCode {
   }
 
   protected async grade(correct: boolean): Promise<void> {
-    if (this.paused() || this.phase() !== 'revealed' || this.result()) return;
+    if (this.phase() !== 'revealed' || this.result()) return;
     this.record(correct, this.pendingMs, false);
     const token = this.run;
     if ((await this.audio.wait(NEXT_DELAY_MS)) && token === this.run) void this.nextRound();
   }
 
   protected async answer(char: string): Promise<void> {
-    if (this.paused() || this.settings().mode !== 'type' || this.phase() === 'revealed') return;
+    if (this.settings().mode !== 'type' || this.phase() === 'revealed') return;
     const current = this.current();
     if (!current) return;
     const ms = this.elapsed();
@@ -419,9 +405,7 @@ export class MorseCode {
     const correct = char === current;
     this.record(correct, ms, false, char);
     this.sayCurrent();
-    const token = this.run;
-    const show = correct ? TYPED_RIGHT_SHOW_MS : TYPED_WRONG_SHOW_MS;
-    if ((await this.audio.wait(show)) && token === this.run) void this.nextRound();
+    this.awaitingNext.set(true);
   }
 
   private async timeUp(token: number): Promise<void> {
@@ -429,12 +413,12 @@ export class MorseCode {
     this.phase.set('revealed');
     this.record(false, this.settings().timeLimitMs, true);
     this.sayCurrent();
-    if ((await this.audio.wait(TIMEOUT_SHOW_MS)) && token === this.run) void this.nextRound();
+    this.awaitingNext.set(true);
   }
 
   protected replay(): void {
     const char = this.current();
-    if (this.paused() || this.phase() !== 'revealed' || !char) return;
+    if (this.phase() !== 'revealed' || !char) return;
     const s = this.settings();
     void this.audio.play(morseChar(char).code, s.wpm, s.toneHz);
   }
@@ -454,12 +438,13 @@ export class MorseCode {
     const upper = event.key.toUpperCase();
     if (event.key === 'Escape') {
       this.endSession();
-    } else if (event.key === ' ') {
+    } else if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
-      this.togglePause();
+      this.next();
     } else if (event.key.length === 1) {
       event.preventDefault();
-      if (KOCH_ORDER.includes(upper)) void this.answer(upper);
+      if (upper === 'R' && this.awaitingNext()) this.replay();
+      else if (KOCH_ORDER.includes(upper)) void this.answer(upper);
     }
   }
 
@@ -503,7 +488,7 @@ export class MorseCode {
     this.clearLimitTimer();
     this.audio.stop();
     this.looping.set(false);
-    this.paused.set(false);
+    this.awaitingNext.set(false);
   }
 
   private clearLimitTimer(): void {
@@ -551,15 +536,15 @@ export class MorseCode {
     }
     if (view !== 'drill') return;
 
-    if (key === ' ') {
+    if ((key === ' ' || key === 'Enter') && this.awaitingNext()) {
       event.preventDefault();
-      this.togglePause();
+      this.next();
       return;
     }
-    if (this.paused()) return;
     if (this.settings().mode === 'type') {
       const upper = key.toUpperCase();
-      if (key.length === 1 && KOCH_ORDER.includes(upper)) {
+      if (upper === 'R' && this.awaitingNext()) this.replay();
+      else if (key.length === 1 && KOCH_ORDER.includes(upper)) {
         event.preventDefault();
         void this.answer(upper);
       }

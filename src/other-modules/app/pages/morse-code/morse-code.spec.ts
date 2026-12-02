@@ -54,30 +54,20 @@ describe('MorseCode', () => {
     expect(fixture.nativeElement.querySelector('input.type-box')).not.toBeNull();
   });
 
-  it('Space pauses the drill and blocks answers until resumed, which replays the same character', async () => {
-    await create();
-    c['startDrill']();
-    await flush();
-    const char = c['current']();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
-    expect(c['paused']()).toBe(true);
-    await Promise.race([c['answer'](char!), flush()]);
-    expect(c['sessionLog']().length).toBe(0);
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
-    expect(c['paused']()).toBe(false);
-    expect(c['current']()).toBe(char);
-  });
-
-  it('pausing stops the time limit', async () => {
+  it('waits on a typed answer until Space moves on', async () => {
     await create();
     vi.useFakeTimers();
     try {
       c['startDrill']();
       await vi.advanceTimersByTimeAsync(0);
-      c['togglePause']();
-      await vi.advanceTimersByTimeAsync(5000);
+      void c['answer'](c['current']());
+      await vi.advanceTimersByTimeAsync(10000);
+      expect(c['phase']()).toBe('revealed');
+      expect(c['sessionLog']().length).toBe(1);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+      await vi.advanceTimersByTimeAsync(0);
       expect(c['result']()).toBeNull();
-      expect(c['sessionLog']().length).toBe(0);
+      expect(c['awaitingNext']()).toBe(false);
     } finally {
       vi.useRealTimers();
     }

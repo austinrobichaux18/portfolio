@@ -206,8 +206,8 @@
             </div>
           }
           <p class="hint">
-            On iPhone the silent switch mutes this page. Keys: Enter reveal, Space pause, J/→ got
-            it, F/← missed, R replay, Esc end. In typing mode just press the character.
+            On iPhone the silent switch mutes this page. Keys: Enter reveal, J/→ got it, F/← missed,
+            R replay, Space/Enter next, Esc end. In typing mode just press the character.
           </p>
         </details>
       </div>
@@ -303,13 +303,7 @@
           <span class="row-label">{{ sessionLog().length }} answered</span>
         </div>
 
-        @if (paused()) {
-          <div class="big-char hidden-char">❚❚</div>
-          <p class="verdict">Paused</p>
-          <button type="button" class="primary reveal" (click)="togglePause()">
-            Resume (Space)
-          </button>
-        } @else if (phase() === 'revealed') {
+        @if (phase() === 'revealed') {
           <div
             class="big-char"
             [class.good]="result()?.good"
@@ -332,6 +326,10 @@
                 {{ r.ms < instantMs ? 'Instant' : 'Good' }} · {{ (r.ms / 1000).toFixed(2) }}s
               }
             </p>
+            @if (awaitingNext()) {
+              <button type="button" class="primary reveal" (click)="next()">Next (Space)</button>
+              <button type="button" class="link-btn" (click)="replay()">Replay sound (R)</button>
+            }
           } @else {
             <div class="grade-row">
               <button type="button" class="grade miss" (click)="grade(false)">✗ Missed</button>
@@ -346,7 +344,7 @@
           }
         }
 
-        @if (settings().mode === 'type' && !paused()) {
+        @if (settings().mode === 'type') {
           <label class="type-label" for="morse-type-box">Type what you hear</label>
           <input
             #typeBox
@@ -378,9 +376,6 @@
         }
 
         <div class="drill-actions">
-          @if (!paused()) {
-            <button type="button" class="ghost" (click)="togglePause()">Pause (Space)</button>
-          }
           <button type="button" class="ghost" (click)="endSession()">End session (Esc)</button>
         </div>
       </div>
