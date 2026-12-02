@@ -1328,6 +1328,86 @@ export const projects: Project[] = [
     },
 
     {
+        id: 'morse-code',
+
+        title: 'Morse Code Trainer',
+
+        description:
+            'An audio-first Morse trainer built on the Koch method: characters play as a Web Audio tone at full speed, answers are timed, and the next character is offered once the active set holds 90% accuracy.',
+
+        tags: [
+            'Angular',
+            'TypeScript',
+            'Web Audio API',
+            'Speech Synthesis',
+            'Signals'
+        ],
+
+        result:
+            'A self-contained tool in this site\'s "Other Modules" section.',
+
+        link: '/projects/morse-code',
+
+        overview: [
+            'A tool for learning Morse letters and numbers by ear, following the Koch method used by LCWO and CW Academy: start with two characters sent too fast to count dits, and add one more only once the current set is reliably recognised.',
+            'There are no dot-dash charts in the training flow. A character plays, the learner names it, reveals it (the browser voice says it aloud) and grades themselves, or switches to Type mode for automatic grading. A passive Listen mode loops tone and voice for practice away from the keyboard.'
+        ],
+
+        myRole:
+            'Researched the training method, then designed and built the tone generator, timing engine, adaptive character selection, readiness gate, drill state machine and persistence end-to-end.',
+
+        technicalChallenges: [
+            {
+                title: 'Click-Free Tone Generation',
+                description:
+                    'Each character is scheduled as a sequence of Web Audio oscillator segments timed from the standard PARIS word length (dit = 1200 / wpm ms), with 5 ms gain ramps on every edge so the sine tone starts and stops without audible clicks. Speed and pitch are user-adjustable.'
+            },
+            {
+                title: 'Timed Answers, Not Just Correct Ones',
+                description:
+                    'Instant character recognition is the real skill, so an answer only counts as "good" if it is correct and given within a time limit measured from the end of the tone. Running out of time reveals the character and records a miss.'
+            },
+            {
+                title: 'A Readiness Gate That Measures Retention',
+                description:
+                    'The next character is offered only when the last 50 answers are at least 90% good, every active character is at least 80% good over its own recent attempts, and at least 20 of those answers come from today, so a streak from yesterday can\'t unlock a character on its own. All thresholds live in one config object.'
+            },
+            {
+                title: 'Cancellable Async Drill Loop',
+                description:
+                    'Tone, pause and voice steps are awaited promises that resolve false when interrupted. A run token bumped on every new round or screen change lets stale steps bail out, so answering early, ending a drill or leaving the page never leaves a tone or timer running.'
+            }
+        ],
+
+        architecture: [
+            'Koch-order character dataset (letters and numbers)',
+            'Pure timing, selection and readiness engines with unit tests',
+            'Web Audio sine tone + speechSynthesis voice',
+            'Angular signals (drill state machine)',
+            'Per-character stats + LocalStorage persistence'
+        ],
+
+        deepDive: [
+            {
+                title: 'Adaptive Character Selection',
+                description:
+                    'Each character is weighted by its smoothed recent miss rate, a penalty for slow answers, and a boost if it hasn\'t been heard for 12 hours. A newly added character gets a fixed share of draws until it has 20 answers, so it gets practised without crowding out the rest.'
+            },
+            {
+                title: 'Research-Backed Defaults',
+                description:
+                    'Defaults follow published practice: LCWO\'s Koch character order, 20 wpm character speed (fast enough that dits can\'t be counted), and a 2-second answer window matching CW Academy\'s beginner pace. The design doc records the sources and notes where the evidence is tradition rather than tested science.'
+            }
+        ],
+
+        links: {
+            demo: 'https://austinrobichaux.com/other-modules/morse-code',
+            github: 'https://github.com/austinrobichaux18/portfolio/tree/master/src/other-modules/app/pages/morse-code'
+        }
+
+    },
+
+    {
         id: 'python-for-csharp',
 
         title: 'Python for C# Devs',

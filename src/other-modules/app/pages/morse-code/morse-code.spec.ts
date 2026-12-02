@@ -53,7 +53,8 @@ describe('MorseCode', () => {
     const char = c['current']();
     c['reveal']();
     expect(c['phase']()).toBe('revealed');
-    await c['grade'](true);
+    // grade() then waits for the next round, which the fake audio never finishes.
+    void c['grade'](true);
     expect(c['sessionLog']().length).toBe(1);
     expect(c['sessionLog']()[0]).toMatchObject({ char, correct: true, good: true });
     expect(c['stats']()[char].attempts).toBe(1);
@@ -71,9 +72,9 @@ describe('MorseCode', () => {
   });
 
   it('counts running out of time as a miss', async () => {
+    await create();
     vi.useFakeTimers();
     try {
-      await create();
       c['startDrill']();
       await vi.advanceTimersByTimeAsync(0);
       expect(c['phase']()).toBe('waiting');
